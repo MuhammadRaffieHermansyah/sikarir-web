@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreKelasPelatihanRequest;
 use App\Http\Requests\UpdateKelasPelatihanRequest;
 use App\Http\Resources\KelasPelatihanResource;
+use App\Models\Absen;
 use App\Models\JadwalPelatihan;
 use App\Models\KelasPelatihan;
 use App\Models\Peserta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
 
@@ -58,6 +60,8 @@ class KelasPelatihanController extends Controller
             ->where('id_peserta', $peserta->id_peserta)
             ->latest('id_kelas')
             ->get();
+
+        $this->isiSesiSelesai($kelas);
 
         return response()->json([
             'message' => 'Daftar kelas pelatihan peserta berhasil diambil',
@@ -155,6 +159,8 @@ class KelasPelatihanController extends Controller
             || ($kelas->jadwal !== null && $kelas->jadwal->diampuOleh($user));
         abort_unless($bolehMelihat, 403, 'Anda tidak memiliki akses ke kelas ini.');
 
+        $this->isiSesiSelesai(collect([$kelas]));
+
         return (new KelasPelatihanResource($kelas))->response();
     }
 
@@ -227,5 +233,30 @@ class KelasPelatihanController extends Controller
         KelasPelatihan::findOrFail($id)->delete();
 
         return response()->json(['message' => 'Data berhasil dihapus']);
+    }
+
+    /**
+     * Isi `sesi_selesai` (jumlah kehadiran peserta pada jadwal kelas) untuk progres kelas di mobile.
+     *
+     * @param  Collection<int, KelasPelatihan>  $kelas
+     */
+    private function isiSesiSelesai(Collection $kelas): void
+    {
+        if ($kelas->isEmpty()) {
+            return;
+        }
+
+        $hadir = Absen::query()
+            ->whereIn('id_peserta', $kelas->pluck('id_peserta')->unique())
+            ->whereIn('id_jadwal', $kelas->pluck('id_jadwal')->unique())
+            ->where('status_kehadiran', 'hadir')
+            ->selectRaw('id_peserta, id_jadwal, count(*) as jumlah')
+            ->groupBy('id_peserta', 'id_jadwal')
+            ->get()
+            ->keyBy(fn ($row) => $row->id_peserta.'-'.$row->id_jadwal);
+
+        foreach ($kelas as $item) {
+            $item->setAttribute('sesi_selesai', (int) ($hadir->get($item->id_peserta.'-'.$item->id_jadwal)?->jumlah ?? 0));
+        }
     }
 }
