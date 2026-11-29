@@ -7,6 +7,7 @@ use App\Http\Requests\StoreDaftarPelatihanRequest;
 use App\Http\Requests\UpdateDaftarPelatihanRequest;
 use App\Http\Resources\DaftarPelatihanResource;
 use App\Models\DaftarPelatihan;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
 
@@ -24,7 +25,7 @@ class DaftarPelatihanController extends Controller
     )]
     public function index(): JsonResponse
     {
-        return DaftarPelatihanResource::collection(DaftarPelatihan::with($this->relations())->latest()->paginate(15))->response();
+        return DaftarPelatihanResource::collection($this->denganTerisi(DaftarPelatihan::with($this->relations()))->latest()->paginate(15))->response();
     }
 
     #[OA\Post(
@@ -72,7 +73,7 @@ class DaftarPelatihanController extends Controller
     )]
     public function show(int $id): JsonResponse
     {
-        $pelatihan = DaftarPelatihan::with($this->relations())->findOrFail($id);
+        $pelatihan = $this->denganTerisi(DaftarPelatihan::with($this->relations()))->findOrFail($id);
 
         return (new DaftarPelatihanResource($pelatihan))->response();
     }
@@ -129,6 +130,26 @@ class DaftarPelatihanController extends Controller
         $pelatihan->delete();
 
         return response()->json(['message' => 'Data berhasil dihapus']);
+    }
+
+    /**
+     * Jumlah peserta pada jadwal terbaru pelatihan (jadwal yang dipakai mobile untuk mendaftar),
+     * dipakai untuk menampilkan sisa kuota yang sebenarnya.
+     */
+    protected function denganTerisi(Builder $query): Builder
+    {
+        return $query->select('daftar_pelatihan.*')->selectSub(function ($sub) {
+            $sub->from('kelas_pelatihan')
+                ->selectRaw('count(*)')
+                ->where('kelas_pelatihan.id_jadwal', '=', function ($jadwal) {
+                    $jadwal->from('jadwal_pelatihan')
+                        ->select('id_jadwal')
+                        ->whereColumn('jadwal_pelatihan.id_pelatihan', 'daftar_pelatihan.id_pelatihan')
+                        ->orderByDesc('created_at')
+                        ->orderByDesc('id_jadwal')
+                        ->limit(1);
+                });
+        }, 'terisi');
     }
 
     protected function relations(): array
