@@ -178,6 +178,7 @@ class DatabaseSeeder extends Seeder
                 'alamat_lengkap' => 'Jl. Kalimantan No. 37, Sumbersari, Jember, Jawa Timur',
                 'pendidikan_terakhir' => 'SMK',
                 'pendidikan_sekarang' => 'Alumni Pelatihan BLK',
+                'status_pendidikan' => 'sudah_lulus',
                 'pas_foto' => null,
                 'jurusan' => 'Rekayasa Perangkat Lunak',
             ]
@@ -200,6 +201,7 @@ class DatabaseSeeder extends Seeder
                 'alamat_lengkap' => fake()->address(),
                 'pendidikan_terakhir' => fake()->randomElement(['SMA', 'SMK', 'D3', 'S1']),
                 'pendidikan_sekarang' => 'Pencari Kerja',
+                'status_pendidikan' => 'sudah_lulus',
                 'pas_foto' => null,
                 'jurusan' => fake()->randomElement(['Teknik Informatika', 'Desain Komunikasi Visual', 'Teknik Mesin', 'Administrasi Perkantoran']),
             ]);
@@ -345,14 +347,14 @@ class DatabaseSeeder extends Seeder
         KelasPelatihan::create([
             'id_peserta' => $demoPeserta->id_peserta,
             'id_jadwal' => $jadwalAktif->id_jadwal,
-            'status' => 'berlangsung',
+            'status' => 'aktif',
         ]);
 
         // Peserta demo didaftarkan ke jadwal selesai (lulus)
         KelasPelatihan::create([
             'id_peserta' => $demoPeserta->id_peserta,
             'id_jadwal' => $jadwalSelesai->id_jadwal,
-            'status' => 'selesai',
+            'status' => 'lulus',
         ]);
 
         // Daftarkan peserta lainnya ke jadwal-jadwal
@@ -365,7 +367,8 @@ class DatabaseSeeder extends Seeder
                         'id_jadwal' => $jadwal->id_jadwal,
                     ],
                     [
-                        'status' => $jadwal->status == 'selesai' ? 'selesai' : ($jadwal->status == 'berlangsung' ? 'berlangsung' : 'terdaftar'),
+                        // Nilai status kelas mengikuti pilihan di web: terdaftar, aktif, lulus, tidak lulus.
+                        'status' => $jadwal->status == 'selesai' ? 'lulus' : ($jadwal->status == 'berlangsung' ? 'aktif' : 'terdaftar'),
                     ]
                 );
             }
