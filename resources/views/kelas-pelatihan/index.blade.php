@@ -43,9 +43,9 @@
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <x-ui.stat label="Total Terdaftar" :value="$kelas->total() . ' Peserta'" icon="graduation-cap" />
-    <x-ui.stat label="Status Terdaftar" :value="$kelas->where('status', 'terdaftar')->count() . ' Siswa'" icon="user-check" />
-    <x-ui.stat label="Kelas Aktif" :value="$kelas->where('status', 'aktif')->count() . ' Siswa'" icon="activity" />
-    <x-ui.stat label="Kelulusan Vokasi" :value="$kelas->where('status', 'lulus')->count() . ' Lulus'" icon="award" />
+    <x-ui.stat label="Status Terdaftar" :value="($jumlahPerStatus['terdaftar'] ?? 0) . ' Siswa'" icon="user-check" />
+    <x-ui.stat label="Kelas Aktif" :value="($jumlahPerStatus['aktif'] ?? 0) . ' Siswa'" icon="activity" />
+    <x-ui.stat label="Kelulusan Vokasi" :value="($jumlahPerStatus['lulus'] ?? 0) . ' Lulus'" icon="award" />
   </div>
 
   <x-ui.card variant="sectioned" class="gap-0 overflow-hidden">
