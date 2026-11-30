@@ -211,59 +211,6 @@
         </x-ui.card-content>
       </x-ui.card>
 
-      <x-ui.card variant="sectioned">
-        <x-ui.card-header class="border-b">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
-                <x-lucide-map-pin class="size-4" />
-              </span>
-              <div>
-                <x-ui.card-title class="text-base font-bold">Titik Lokasi &amp; Geofencing Presensi Peserta</x-ui.card-title>
-                <x-ui.card-description>Koordinat GPS yang diwajibkan bagi peserta saat melakukan presensi masuk di aplikasi mobile.</x-ui.card-description>
-              </div>
-            </div>
-
-            <x-ui.button type="button" variant="outline" size="sm" id="btn-use-current-location">
-              <x-lucide-crosshair />
-              Ambil GPS Saat Ini
-            </x-ui.button>
-          </div>
-        </x-ui.card-header>
-
-        <x-ui.card-content class="space-y-4">
-          <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
-            <x-ui.field data-invalid="{{ $errors->has('lokasi_latitude') ? 'true' : 'false' }}">
-              <x-ui.field-label for="lokasi_latitude">Latitude</x-ui.field-label>
-              <x-ui.input type="number" step="any" name="lokasi_latitude" id="lokasi_latitude" :value="old('lokasi_latitude', $jadwal->lokasi_latitude ?? '-8.1763000')" placeholder="-8.1763000" />
-              <x-ui.field-error :messages="$errors->get('lokasi_latitude')" />
-            </x-ui.field>
-
-            <x-ui.field data-invalid="{{ $errors->has('lokasi_longitude') ? 'true' : 'false' }}">
-              <x-ui.field-label for="lokasi_longitude">Longitude</x-ui.field-label>
-              <x-ui.input type="number" step="any" name="lokasi_longitude" id="lokasi_longitude" :value="old('lokasi_longitude', $jadwal->lokasi_longitude ?? '113.7007000')" placeholder="113.7007000" />
-              <x-ui.field-error :messages="$errors->get('lokasi_longitude')" />
-            </x-ui.field>
-
-            <x-ui.field data-invalid="{{ $errors->has('radius_meter') ? 'true' : 'false' }}">
-              <x-ui.field-label for="radius_meter">Radius Presensi (Meter)</x-ui.field-label>
-              <x-ui.input type="number" name="radius_meter" id="radius_meter" :value="old('radius_meter', $jadwal->radius_meter ?? 100)" placeholder="100" />
-              <x-ui.field-error :messages="$errors->get('radius_meter')" />
-            </x-ui.field>
-          </div>
-
-          <div class="flex items-center gap-2 pt-1">
-            <button
-              type="button"
-              onclick="document.getElementById('lokasi_latitude').value='-8.1763000';document.getElementById('lokasi_longitude').value='113.7007000';document.getElementById('radius_meter').value='100';"
-              class="text-xs font-medium text-muted-foreground underline transition hover:text-primary"
-            >
-              Reset ke Default (Kampus Utama BLK Jember - 100m)
-            </button>
-          </div>
-        </x-ui.card-content>
-      </x-ui.card>
-
       {{-- PREVIEW HARI EFEKTIF --}}
       <div id="preview-jadwal" class="hidden space-y-4 rounded-xl border border-primary/30 bg-card p-5 shadow-sm">
         <div class="flex items-center gap-2 border-b border-border pb-3">
@@ -674,23 +621,6 @@
       jamSelesai.addEventListener('change', validateJam);
       validateJam();
 
-      var btnLoc = document.getElementById('btn-use-current-location');
-      if (btnLoc && navigator.geolocation) {
-        btnLoc.addEventListener('click', function () {
-          btnLoc.innerHTML = '<span class="inline-block animate-spin mr-1">âŒ›</span> Mendeteksi...';
-          navigator.geolocation.getCurrentPosition(function (pos) {
-            document.getElementById('lokasi_latitude').value  = pos.coords.latitude.toFixed(7);
-            document.getElementById('lokasi_longitude').value = pos.coords.longitude.toFixed(7);
-            btnLoc.innerHTML = 'âœ” Berhasil';
-            setTimeout(function () {
-              btnLoc.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg> Ambil GPS Saat Ini';
-            }, 2000);
-          }, function (err) {
-            alert('Gagal mengambil lokasi: ' + err.message);
-            btnLoc.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg> Ambil GPS Saat Ini';
-          }, { enableHighAccuracy: true });
-        });
-      }
     });
   </script>
 @endpush

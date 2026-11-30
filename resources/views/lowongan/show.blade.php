@@ -34,6 +34,7 @@
   </x-ui.page-header>
 
   <x-ui.card variant="sectioned">
+      <x-ui.card-content>
     <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
       <div class="flex items-center gap-5">
         <span class="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary text-2xl font-black text-primary-foreground">
@@ -85,6 +86,7 @@
         @endif
       </div>
     </div>
+    </x-ui.card-content>
   </x-ui.card>
 
   @if ($lowongan->gambar_url)
