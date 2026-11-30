@@ -93,9 +93,10 @@ class KelasPelatihanController extends Controller
     {
         $data = $request->validated();
 
-        // Peserta selalu mendaftarkan dirinya sendiri; hanya admin yang boleh memilih id_peserta.
+        // Peserta selalu mendaftarkan dirinya sendiri dengan status awal; hanya admin yang boleh memilih id_peserta dan status.
         if ($request->user()->role === 'peserta') {
             unset($data['id_peserta']);
+            $data['status'] = 'terdaftar';
         }
 
         if (empty($data['id_peserta'])) {

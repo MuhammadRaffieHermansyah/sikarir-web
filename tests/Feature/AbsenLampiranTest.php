@@ -3,6 +3,7 @@
 use App\Models\Absen;
 use App\Models\HariLibur;
 use App\Models\JadwalPelatihan;
+use App\Models\KelasPelatihan;
 use App\Models\Peserta;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -27,6 +28,11 @@ beforeEach(function () {
         'lokasi_longitude' => PUSAT_LNG,
         'radius_meter' => 100,
         'status' => 'berlangsung',
+    ]);
+    KelasPelatihan::factory()->create([
+        'id_peserta' => $this->peserta->id_peserta,
+        'id_jadwal' => $this->jadwal->id_jadwal,
+        'status' => 'aktif',
     ]);
 
     Sanctum::actingAs($this->peserta->user);
