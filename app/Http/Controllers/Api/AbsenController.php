@@ -219,15 +219,18 @@ class AbsenController extends Controller
             return response()->json(['message' => 'Data peserta tidak ditemukan. Silakan lengkapi profil terlebih dahulu.'], 422);
         }
 
-        // 2. Resolve id_jadwal jika kosong atau tidak valid
+        // 2. Resolve id_jadwal jika kosong atau tidak valid: pakai kelas terakhir peserta.
         if (empty($data['id_jadwal']) || ! JadwalPelatihan::where('id_jadwal', $data['id_jadwal'])->exists()) {
             $activeKelas = KelasPelatihan::where('id_peserta', $data['id_peserta'])->latest('id_kelas')->first();
-            if ($activeKelas) {
-                $data['id_jadwal'] = $activeKelas->id_jadwal;
-            } else {
-                $defaultJadwal = JadwalPelatihan::whereIn('status', ['berlangsung', 'tersedia'])->first() ?? JadwalPelatihan::first();
-                $data['id_jadwal'] = $defaultJadwal?->id_jadwal ?? 1;
+            if (! $activeKelas) {
+                return response()->json(['message' => 'Anda belum terdaftar di kelas pelatihan mana pun.'], 422);
             }
+            $data['id_jadwal'] = $activeKelas->id_jadwal;
+        }
+
+        // Presensi hanya boleh dicatat pada jadwal yang diikuti peserta.
+        if (! KelasPelatihan::where('id_peserta', $data['id_peserta'])->where('id_jadwal', $data['id_jadwal'])->exists()) {
+            return response()->json(['message' => 'Anda tidak terdaftar di kelas ini.'], 403);
         }
 
         // 3. Normalisasi status_kehadiran ('alpa' -> 'alpha')
