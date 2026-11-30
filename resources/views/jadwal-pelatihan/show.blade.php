@@ -39,55 +39,57 @@
   </x-ui.page-header>
 
   <x-ui.card variant="sectioned">
-    <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-      <div class="flex items-center gap-5">
-        <span class="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
-          <x-lucide-calendar class="size-8" />
-        </span>
+    <x-ui.card-content>
+            <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+            <div class="flex items-center gap-5">
+                <span class="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+                <x-lucide-calendar class="size-8" />
+                </span>
 
-        <div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h2 class="text-lg font-extrabold text-foreground">{{ $jadwal->pelatihan->nama_pelatihan ?? 'Kejuruan Vokasi' }}</h2>
-            <x-ui.badge variant="secondary" class="font-mono">
-              Batch: #JDW-{{ str_pad((string) $jadwal->id_jadwal, 3, '0', STR_PAD_LEFT) }}
-            </x-ui.badge>
-          </div>
+                <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h2 class="text-lg font-extrabold text-foreground">{{ $jadwal->pelatihan->nama_pelatihan ?? 'Kejuruan Vokasi' }}</h2>
+                    <x-ui.badge variant="secondary" class="font-mono">
+                    Batch: #JDW-{{ str_pad((string) $jadwal->id_jadwal, 3, '0', STR_PAD_LEFT) }}
+                    </x-ui.badge>
+                </div>
 
-          <div class="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-            <span class="flex items-center gap-1.5">
-              <x-lucide-user class="size-3.5" />
-              Instruktur: {{ $jadwal->instruktur?->nama ?? 'Belum Ditunjuk' }}
-            </span>
-            <span class="flex items-center gap-1.5">
-              <x-lucide-map-pin class="size-3.5" />
-              {{ $jadwal->ruanganWorkshop?->nama_ruangan ?? '-' }}
-            </span>
-            <span class="flex items-center gap-1.5">
-              <x-lucide-clock class="size-3.5" />
-              {{ $jadwal->jam_mulai ? \Carbon\Carbon::parse($jadwal->jam_mulai)->format('H:i') : '08:00' }} -
-              {{ $jadwal->jam_selesai ? \Carbon\Carbon::parse($jadwal->jam_selesai)->format('H:i') : '15:30' }}
-            </span>
-          </div>
-        </div>
-      </div>
+                <div class="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                    <span class="flex items-center gap-1.5">
+                    <x-lucide-user class="size-3.5" />
+                    Instruktur: {{ $jadwal->instruktur?->nama ?? 'Belum Ditunjuk' }}
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                    <x-lucide-map-pin class="size-3.5" />
+                    {{ $jadwal->ruanganWorkshop?->nama_ruangan ?? '-' }}
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                    <x-lucide-clock class="size-3.5" />
+                    {{ $jadwal->jam_mulai ? \Carbon\Carbon::parse($jadwal->jam_mulai)->format('H:i') : '08:00' }} -
+                    {{ $jadwal->jam_selesai ? \Carbon\Carbon::parse($jadwal->jam_selesai)->format('H:i') : '15:30' }}
+                    </span>
+                </div>
+                </div>
+            </div>
 
-      <div class="text-right sm:border-l sm:border-border sm:pl-6">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status Pelaksanaan</div>
-        <div class="mt-1 flex items-center justify-end gap-1.5 text-xs font-bold">
-          @if ($jadwal->status === 'tersedia')
-            <span class="size-2 rounded-full bg-emerald-500"></span>
-            <span class="text-primary">Pendaftaran Tersedia</span>
-          @elseif ($jadwal->status === 'berlangsung')
-            <span class="size-2 animate-pulse rounded-full bg-blue-500"></span>
-            <span class="text-blue-600">Kelas Berlangsung</span>
-          @else
-            <span class="size-2 rounded-full bg-muted-foreground"></span>
-            <span class="text-muted-foreground">Selesai</span>
-          @endif
-        </div>
-      </div>
-    </div>
-  </x-ui.card>
+            <div class="text-left sm:border-l sm:border-border sm:pl-6 sm:text-right">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status Pelaksanaan</div>
+                <div class="mt-1 flex items-center gap-1.5 text-xs font-bold sm:justify-end">
+                @if ($jadwal->status === 'tersedia')
+                    <span class="size-2 rounded-full bg-emerald-500"></span>
+                    <span class="text-primary">Pendaftaran Tersedia</span>
+                @elseif ($jadwal->status === 'berlangsung')
+                    <span class="size-2 animate-pulse rounded-full bg-blue-500"></span>
+                    <span class="text-blue-600">Kelas Berlangsung</span>
+                @else
+                    <span class="size-2 rounded-full bg-muted-foreground"></span>
+                    <span class="text-muted-foreground">Selesai</span>
+                @endif
+                </div>
+            </div>
+            </div>
+        </x-ui.card-content>
+    </x-ui.card>
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
     <x-ui.stat label="Siswa Terdaftar" :value="count($jadwal->kelas ?? []) . ' / ' . ($jadwal->pelatihan->kuota ?? '16') . ' Peserta'" icon="users" />

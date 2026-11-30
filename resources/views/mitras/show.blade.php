@@ -53,73 +53,77 @@
 
   <x-reset-sandi.hasil :user="$mitra->user" />
 
-  <x-ui.card variant="sectioned">
-    <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-      <div class="flex items-center gap-5">
-        @if ($mitra->logo_perusahaan)
-          <div class="relative shrink-0">
-            <div class="size-20 overflow-hidden rounded-xl border border-border bg-card shadow-md">
-              <img
-                src="{{ Storage::url($mitra->logo_perusahaan) }}"
-                alt="Logo {{ $mitra->nama_perusahaan }}"
-                class="size-full object-cover"
-                width="80"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              >
+    <x-ui.card variant="sectioned">
+    <x-ui.card-content>
+      <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+        <div class="flex items-center gap-5">
+          @if ($mitra->logo_perusahaan)
+            <div class="relative shrink-0">
+              <div class="relative grid size-20 place-items-center overflow-hidden rounded-xl border border-border bg-primary text-2xl font-black text-primary-foreground shadow-md">
+                {{ strtoupper(substr($mitra->nama_perusahaan, 0, 2)) }}
+                <img
+                  src="{{ Storage::url($mitra->logo_perusahaan) }}"
+                  alt="Logo {{ $mitra->nama_perusahaan }}"
+                  class="absolute inset-0 size-full bg-card object-cover"
+                  width="80"
+                  height="80"
+                  loading="lazy"
+                  decoding="async"
+                  onerror="this.remove()"
+                >
+              </div>
+              <span class="absolute -bottom-1 -end-1 grid size-5 place-items-center rounded-full border-2 border-card bg-emerald-500">
+                <x-lucide-check class="size-2.5 text-white" />
+              </span>
             </div>
-            <span class="absolute -bottom-1 -end-1 grid size-5 place-items-center rounded-full border-2 border-card bg-emerald-500">
-              <x-lucide-check class="size-2.5 text-white" />
+          @else
+            <span class="grid size-20 shrink-0 place-items-center rounded-2xl bg-primary text-2xl font-black text-primary-foreground">
+              {{ strtoupper(substr($mitra->nama_perusahaan, 0, 2)) }}
             </span>
-          </div>
-        @else
-          <span class="grid size-20 shrink-0 place-items-center rounded-2xl bg-primary text-2xl font-black text-primary-foreground">
-            {{ strtoupper(substr($mitra->nama_perusahaan, 0, 2)) }}
-          </span>
-        @endif
+          @endif
 
-        <div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h2 class="text-lg font-extrabold text-foreground">{{ $mitra->nama_perusahaan }}</h2>
-            <x-ui.badge variant="secondary" class="font-mono">
-              ID: #MTR-{{ str_pad((string) $mitra->id_mitra, 3, '0', STR_PAD_LEFT) }}
-            </x-ui.badge>
-            <x-ui.badge variant="secondary">{{ $mitra->jenis_mitra ?? 'Perusahaan Mitra' }}</x-ui.badge>
-          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="text-lg font-extrabold text-foreground">{{ $mitra->nama_perusahaan }}</h2>
+              <x-ui.badge variant="secondary" class="font-mono">
+                ID: #MTR-{{ str_pad((string) $mitra->id_mitra, 3, '0', STR_PAD_LEFT) }}
+              </x-ui.badge>
+              <x-ui.badge variant="secondary">{{ $mitra->jenis_mitra ?? 'Perusahaan Mitra' }}</x-ui.badge>
+            </div>
 
-          <div class="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-            <span class="flex items-center gap-1.5">
-              <x-lucide-briefcase class="size-3.5" />
-              Sektor: {{ $mitra->bidang_usaha ?? 'Umum' }}
-            </span>
-            <span class="flex items-center gap-1.5">
-              <x-lucide-map-pin class="size-3.5" />
-              {{ $mitra->kota ?? 'Kota Tidak Tercatat' }}, {{ $mitra->provinsi ?? '-' }}
-            </span>
-            <span class="flex items-center gap-1.5">
-              <x-lucide-phone class="size-3.5" />
-              {{ $mitra->no_telp ?? $mitra->telepon ?? '-' }}
-            </span>
+            <div class="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+              <span class="flex items-center gap-1.5">
+                <x-lucide-briefcase class="size-3.5" />
+                Sektor: {{ $mitra->bidang_usaha ?? 'Umum' }}
+              </span>
+              <span class="flex items-center gap-1.5">
+                <x-lucide-map-pin class="size-3.5" />
+                {{ $mitra->kota ?? 'Kota Tidak Tercatat' }}, {{ $mitra->provinsi ?? '-' }}
+              </span>
+              <span class="flex items-center gap-1.5">
+                <x-lucide-phone class="size-3.5" />
+                {{ $mitra->no_telp ?? $mitra->telepon ?? '-' }}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="text-right sm:border-l sm:border-border sm:pl-6">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status Verifikasi</div>
-        @if ($mitra->is_verified)
-          <div class="mt-1 flex items-center justify-end gap-1.5 text-xs font-bold text-primary">
-            <x-lucide-badge-check class="size-4 text-blue-500" />
-            Mitra Terverifikasi
-          </div>
-        @else
-          <div class="mt-1 flex items-center justify-end gap-1.5 text-xs font-bold text-amber-600">
-            <x-lucide-clock-3 class="size-4" />
-            Menunggu Verifikasi
-          </div>
-        @endif
+        <div class="text-left sm:border-l sm:border-border sm:pl-6 sm:text-right">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status Verifikasi</div>
+          @if ($mitra->is_verified)
+            <div class="mt-1 flex items-center gap-1.5 text-xs font-bold text-primary sm:justify-end">
+              <x-lucide-badge-check class="size-4 text-blue-500" />
+              Mitra Terverifikasi
+            </div>
+          @else
+            <div class="mt-1 flex items-center gap-1.5 text-xs font-bold text-amber-600 sm:justify-end">
+              <x-lucide-clock-3 class="size-4" />
+              Menunggu Verifikasi
+            </div>
+          @endif
+        </div>
       </div>
-    </div>
+    </x-ui.card-content>
   </x-ui.card>
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
