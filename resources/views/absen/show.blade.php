@@ -47,8 +47,8 @@
       };
     @endphp
 
-    <x-ui.card variant="sectioned" class="gap-0 overflow-hidden">
-      <x-ui.card-header class="flex flex-row items-center justify-between gap-4 border-b">
+<x-ui.card variant="sectioned" class="gap-0 overflow-hidden py-0">
+    <x-ui.card-header class="flex flex-row items-center justify-between gap-4 border-b py-5">
         <div class="flex items-center gap-3">
           <x-ui.avatar class="size-10">
             <x-ui.avatar-fallback class="bg-accent text-sm font-bold text-accent-foreground">
@@ -71,7 +71,7 @@
         </x-ui.badge>
       </x-ui.card-header>
 
-      <x-ui.card-content class="grid grid-cols-1 gap-6 text-xs md:grid-cols-2">
+    <x-ui.card-content class="grid grid-cols-1 gap-6 py-6 text-xs md:grid-cols-2">
         <div class="space-y-1">
           <span class="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
             <x-lucide-book-open class="size-3.5" />

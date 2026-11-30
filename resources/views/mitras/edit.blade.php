@@ -38,8 +38,9 @@
     </x-slot:actions>
   </x-ui.page-header>
 
-  <x-ui.card variant="sectioned">
-    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <x-ui.card variant="sectioned">
+    <x-ui.card-content>
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div class="flex items-center gap-4">
         <div class="size-14 shrink-0 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
           @if ($mitra->logo_perusahaan)
@@ -92,6 +93,7 @@
         </div>
       </div>
     </div>
+    </x-ui.card-content>
   </x-ui.card>
 
   @if ($errors->any())

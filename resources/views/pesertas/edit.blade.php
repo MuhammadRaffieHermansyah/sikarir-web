@@ -38,48 +38,50 @@
     </x-slot:actions>
   </x-ui.page-header>
 
-  <x-ui.card variant="sectioned">
-    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-      <div class="flex items-center gap-4">
-        <span class="grid size-14 shrink-0 place-items-center rounded-xl bg-primary text-lg font-black uppercase text-primary-foreground shadow-sm">
-          {{ strtoupper(substr($peserta->nama ?? 'P', 0, 2)) }}
-        </span>
+    <x-ui.card variant="sectioned">
+    <x-ui.card-content>
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div class="flex items-center gap-4">
+          <span class="grid size-14 shrink-0 place-items-center rounded-xl bg-primary text-lg font-black uppercase text-primary-foreground shadow-sm">
+            {{ strtoupper(substr($peserta->nama ?? 'P', 0, 2)) }}
+          </span>
 
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base font-bold text-foreground">{{ $peserta->nama ?? 'Tanpa Nama' }}</h2>
-            <x-ui.badge variant="secondary" class="font-mono">NIS: {{ $peserta->nomor_peserta }}</x-ui.badge>
-            <x-ui.badge variant="secondary">{{ $peserta->jurusan ?? 'Kejuruan Vokasi' }}</x-ui.badge>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-bold text-foreground">{{ $peserta->nama ?? 'Tanpa Nama' }}</h2>
+              <x-ui.badge variant="secondary" class="font-mono">NIS: {{ $peserta->nomor_peserta }}</x-ui.badge>
+              <x-ui.badge variant="secondary">{{ $peserta->jurusan ?? 'Kejuruan Vokasi' }}</x-ui.badge>
+            </div>
+
+            <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+              <span class="flex items-center gap-1">
+                <x-lucide-mail class="size-3.5" />
+                {{ $peserta->user->email ?? '-' }}
+              </span>
+              <span class="flex items-center gap-1">
+                <x-lucide-phone class="size-3.5" />
+                {{ $peserta->nomor_wa ?? '-' }}
+              </span>
+            </div>
           </div>
+        </div>
 
-          <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-            <span class="flex items-center gap-1">
-              <x-lucide-mail class="size-3.5" />
-              {{ $peserta->user->email ?? '-' }}
+        <div class="flex items-end justify-between gap-1 border-t border-border pt-3 text-xs text-muted-foreground sm:flex-col sm:border-t-0 sm:pt-0">
+          <div>
+            Terdaftar:
+            <span class="font-medium text-foreground">
+              {{ $peserta->created_at ? $peserta->created_at->translatedFormat('d M Y') : '-' }}
             </span>
-            <span class="flex items-center gap-1">
-              <x-lucide-phone class="size-3.5" />
-              {{ $peserta->nomor_wa ?? '-' }}
+          </div>
+          <div>
+            Pembaruan Terakhir:
+            <span class="font-medium text-foreground">
+              {{ $peserta->updated_at ? $peserta->updated_at->diffForHumans() : '-' }}
             </span>
           </div>
         </div>
       </div>
-
-      <div class="flex items-end justify-between gap-1 border-t border-border pt-3 text-xs text-muted-foreground sm:flex-col sm:border-t-0 sm:pt-0">
-        <div>
-          Terdaftar:
-          <span class="font-medium text-foreground">
-            {{ $peserta->created_at ? $peserta->created_at->translatedFormat('d M Y') : '-' }}
-          </span>
-        </div>
-        <div>
-          Pembaruan Terakhir:
-          <span class="font-medium text-foreground">
-            {{ $peserta->updated_at ? $peserta->updated_at->diffForHumans() : '-' }}
-          </span>
-        </div>
-      </div>
-    </div>
+    </x-ui.card-content>
   </x-ui.card>
 
   @if ($errors->any())
