@@ -153,7 +153,7 @@ class InstrukturController extends Controller
         $instruktur = $this->instrukturLogin($request);
 
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:100'],
+            'nama' => ['required', 'string', 'max:150'],
             'nomor_wa' => ['nullable', 'regex:/^[0-9]{8,15}$/'],
             'foto' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [

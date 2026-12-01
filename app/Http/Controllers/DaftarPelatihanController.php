@@ -41,7 +41,7 @@ class DaftarPelatihanController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_pelatihan' => 'required|unique:daftar_pelatihan,nama_pelatihan|string|max:70|regex:/^[\pL\pN\s().,&\/+\-]+$/u',
+            'nama_pelatihan' => 'required|unique:daftar_pelatihan,nama_pelatihan|string|max:100|regex:/^[\pL\pN\s().,&\/+\-]+$/u',
             'deskripsi_pelatihan' => 'nullable|string',
             'kuota' => 'required|integer|min:1',
             'id_durasi' => 'nullable|exists:durasi_pelatihan,id_durasi',
@@ -87,7 +87,7 @@ class DaftarPelatihanController extends Controller
         $pelatihan = DaftarPelatihan::findOrFail($id);
 
         $validated = $request->validate([
-            'nama_pelatihan' => 'required|string|max:70|regex:/^[\pL\pN\s().,&\/+\-]+$/u',
+            'nama_pelatihan' => 'required|string|max:100|regex:/^[\pL\pN\s().,&\/+\-]+$/u',
             'deskripsi_pelatihan' => 'nullable|string',
             'kuota' => 'required|integer|min:1',
             'id_durasi' => 'nullable|exists:durasi_pelatihan,id_durasi',

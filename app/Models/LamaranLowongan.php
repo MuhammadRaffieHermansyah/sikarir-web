@@ -11,6 +11,7 @@ class LamaranLowongan extends Model
     use HasFactory;
 
     protected $table = 'lamaran_lowongan';
+
     protected $primaryKey = 'id_lamaran';
 
     protected $fillable = [
@@ -19,7 +20,6 @@ class LamaranLowongan extends Model
         'tanggal_melamar',
         'status',
         'catatan_pelamar',
-        'catatan_mitra',
         'resume_url',
     ];
 
@@ -37,4 +37,3 @@ class LamaranLowongan extends Model
         return $this->belongsTo(Peserta::class, 'id_peserta');
     }
 }
-

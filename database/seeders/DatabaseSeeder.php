@@ -550,7 +550,6 @@ class DatabaseSeeder extends Seeder
                 'tanggal_melamar' => Carbon::now()->subDays(3)->format('Y-m-d'),
                 'status' => 'diproses',
                 'catatan_pelamar' => 'Saya lulusan terbaik Pelatihan Web BLK Jember dengan portofolio proyek payment dashboard.',
-                'catatan_mitra' => 'Kandidat potensial, jadwalkan tes teknis online minggu depan.',
                 'resume_url' => 'https://example.com/resumes/ahmad_syahputra_cv.pdf',
             ]
         );
@@ -565,7 +564,6 @@ class DatabaseSeeder extends Seeder
                 'tanggal_melamar' => Carbon::now()->subDays(1)->format('Y-m-d'),
                 'status' => 'melamar',
                 'catatan_pelamar' => 'Berminat pada penempatan area Jember dan sekitarnya.',
-                'catatan_mitra' => null,
                 'resume_url' => 'https://example.com/resumes/ahmad_syahputra_cv.pdf',
             ]
         );
@@ -583,7 +581,6 @@ class DatabaseSeeder extends Seeder
                         'tanggal_melamar' => Carbon::now()->subDays(rand(1, 10))->format('Y-m-d'),
                         'status' => fake()->randomElement(['melamar', 'diproses', 'wawancara', 'diterima', 'ditolak']),
                         'catatan_pelamar' => fake()->optional()->sentence(),
-                        'catatan_mitra' => fake()->optional()->sentence(),
                         'resume_url' => 'https://example.com/resumes/'.fake()->uuid().'.pdf',
                     ]
                 );
