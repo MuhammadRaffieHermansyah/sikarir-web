@@ -8,8 +8,10 @@ use App\Models\KelasPelatihan;
 use App\Models\SesiPresensi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Sesi presensi yang dikontrol instruktur. Sesi menempel ke jadwal
@@ -73,6 +75,8 @@ class SesiPresensiController extends Controller
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
             'radius_meter.between' => 'Radius harus antara 10 dan 5000 meter.',
         ]);
+
+        $this->pastikanDalamJadwalDanTidakBentrok($jadwal, $data);
 
         $sesi = SesiPresensi::create([
             ...$data,
@@ -146,6 +150,50 @@ class SesiPresensiController extends Controller
     private function jadwalDariKelas(int $idKelas): JadwalPelatihan
     {
         return KelasPelatihan::with('jadwal')->findOrFail($idKelas)->jadwal;
+    }
+
+    /**
+     * Sesi harus berada di dalam periode jadwal dan tidak beririsan jamnya
+     * dengan sesi lain pada jadwal dan tanggal yang sama (jam bersambung boleh).
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException
+     */
+    private function pastikanDalamJadwalDanTidakBentrok(JadwalPelatihan $jadwal, array $data): void
+    {
+        $tanggal = Carbon::parse($data['tanggal']);
+
+        if ($tanggal->lt($jadwal->tanggal_mulai) || $tanggal->gt($jadwal->tanggal_selesai)) {
+            throw ValidationException::withMessages([
+                'tanggal' => sprintf(
+                    'Tanggal sesi harus di dalam periode jadwal (%s – %s).',
+                    $jadwal->tanggal_mulai->locale('id')->translatedFormat('d M Y'),
+                    $jadwal->tanggal_selesai->locale('id')->translatedFormat('d M Y'),
+                ),
+            ]);
+        }
+
+        $jamMulai = Carbon::parse($data['jam_mulai'])->format('H:i:s');
+        $jamSelesai = Carbon::parse($data['jam_selesai'])->format('H:i:s');
+
+        $bentrok = SesiPresensi::where('id_jadwal', $jadwal->id_jadwal)
+            ->whereDate('tanggal', $tanggal->toDateString())
+            ->where('jam_mulai', '<', $jamSelesai)
+            ->where('jam_selesai', '>', $jamMulai)
+            ->orderBy('jam_mulai')
+            ->first();
+
+        if ($bentrok !== null) {
+            throw ValidationException::withMessages([
+                'jam_mulai' => sprintf(
+                    'Jam sesi bentrok dengan pertemuan ke-%d (%s–%s) pada tanggal yang sama.',
+                    $bentrok->pertemuan_ke,
+                    substr((string) $bentrok->jam_mulai, 0, 5),
+                    substr((string) $bentrok->jam_selesai, 0, 5),
+                ),
+            ]);
+        }
     }
 
     /**
