@@ -19,6 +19,7 @@
                 'items' => [
                     ['label' => 'Program Pelatihan', 'route' => 'pelatihan.index', 'active' => 'pelatihan.*', 'icon' => 'book'],
                     ['label' => 'Durasi Pelatihan', 'route' => 'durasi-pelatihan.index', 'active' => 'durasi-pelatihan.*', 'icon' => 'timer'],
+                    ['label' => 'Angkatan', 'route' => 'angkatan.index', 'active' => 'angkatan.*', 'icon' => 'users'],
                     ['label' => 'Bidang Keahlian', 'route' => 'bidang-keahlian.index', 'active' => 'bidang-keahlian.*', 'icon' => 'tags'],
                     ['label' => 'Instruktur', 'route' => 'instruktur.index', 'active' => 'instruktur.*', 'icon' => 'user-check'],
                     ['label' => 'Ruangan Workshop', 'route' => 'ruangan-workshop.index', 'active' => 'ruangan-workshop.*', 'icon' => 'building-2'],
@@ -29,7 +30,6 @@
                 'label' => 'Monitoring Peserta',
                 'items' => [
                     ['label' => 'Data Peserta', 'route' => 'pesertas.index', 'active' => 'pesertas.*', 'icon' => 'users-round'],
-                    ['label' => 'Presensi Peserta', 'route' => 'absen.index', 'active' => 'absen.*', 'icon' => 'check-square'],
                     ['label' => 'Penerbitan Sertifikat', 'route' => 'sertifikat.index', 'active' => 'sertifikat.*', 'icon' => 'award'],
                 ],
             ],

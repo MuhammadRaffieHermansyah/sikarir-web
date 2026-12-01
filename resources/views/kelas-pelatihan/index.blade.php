@@ -50,19 +50,20 @@
 
   <x-ui.card variant="sectioned" class="gap-0 overflow-hidden">
     <x-ui.card-header class="border-b pb-5">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div class="space-y-1">
           <x-ui.card-title class="text-lg font-bold">Daftar Roster Penempatan Siswa</x-ui.card-title>
           <x-ui.card-description>Siswa yang dialokasikan ke masing-masing batch kejuruan.</x-ui.card-description>
         </div>
 
-        <div class="w-full sm:w-64">
-          <x-ui.input type="text" placeholder="Cari siswa / kejuruan..." aria-label="Cari siswa atau kejuruan">
-            <x-slot:leading>
-              <x-lucide-search />
-            </x-slot:leading>
-          </x-ui.input>
-        </div>
+        <x-search-filter :action="route('kelas-pelatihan.index')" search-placeholder="Cari siswa / kejuruan...">
+          <x-ui.select name="id_angkatan" native class="w-full sm:w-auto" aria-label="Filter angkatan">
+            <option value="">Semua Angkatan</option>
+            @foreach ($angkatans as $angkatan)
+              <option value="{{ $angkatan->id_angkatan }}" @selected((string) request('id_angkatan') === (string) $angkatan->id_angkatan)>{{ $angkatan->nama }}</option>
+            @endforeach
+          </x-ui.select>
+        </x-search-filter>
       </div>
     </x-ui.card-header>
 
@@ -107,7 +108,7 @@
 
               <x-ui.table-cell class="px-4 py-3">
                 <div class="font-semibold text-foreground">{{ $item->jadwal->pelatihan->nama_pelatihan ?? '-' }}</div>
-                <div class="text-xs text-muted-foreground">Instruktur: {{ $item->jadwal?->instruktur?->nama ?? '-' }}</div>
+                <div class="text-xs text-muted-foreground">{{ $item->jadwal?->angkatan?->nama ?? 'Tanpa angkatan' }} · Instruktur: {{ $item->jadwal?->instruktur?->nama ?? '-' }}</div>
               </x-ui.table-cell>
 
               <x-ui.table-cell class="px-4 py-3">

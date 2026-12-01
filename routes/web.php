@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbsenController;
 use App\Http\Controllers\AdminBlkController;
+use App\Http\Controllers\AngkatanController;
 use App\Http\Controllers\BidangKeahlianController;
 use App\Http\Controllers\DaftarLowonganController;
 use App\Http\Controllers\DaftarPelatihanController;
@@ -65,6 +66,7 @@ Route::middleware(['auth', 'akses.web'])->group(function () {
             ->name('mitras.documents.download');
         Route::resource('durasi-pelatihan', DurasiPelatihanController::class);
         Route::resource('bidang-keahlian', BidangKeahlianController::class);
+        Route::resource('angkatan', AngkatanController::class);
         Route::resource('instruktur', InstrukturController::class);
         Route::resource('pesertas', PesertaController::class);
         Route::resource('admin-blk', AdminBlkController::class);
@@ -72,8 +74,8 @@ Route::middleware(['auth', 'akses.web'])->group(function () {
         Route::resource('kelas-pelatihan', KelasPelatihanController::class);
         Route::resource('ruangan-workshop', RuanganWorkshopController::class);
 
-        // Kelola pelatihan, absensi, dan sertifikat hanya untuk admin BLK.
-        // Didaftarkan sebelum route baca-saja agar /create dan /rekap tidak tertangkap {id}.
+        // Kelola pelatihan, rekap absensi, dan sertifikat hanya untuk admin BLK.
+        // Log presensi harian tidak dikelola di web; rekap per program ada di detail program.
         Route::get('absen/rekap', [AbsenController::class, 'rekap'])->name('absen.rekap');
         Route::get('absen/export', [AbsenController::class, 'export'])->name('absen.export');
         Route::get('absen/cetak', [AbsenController::class, 'cetak'])->name('absen.cetak');
@@ -87,7 +89,6 @@ Route::middleware(['auth', 'akses.web'])->group(function () {
             Route::get('lamaran', 'lamaran')->name('lamaran');
         });
         Route::resource('pelatihan', DaftarPelatihanController::class)->except(['index', 'show']);
-        Route::resource('absen', AbsenController::class)->except(['index', 'show']);
         Route::resource('sertifikat', SertifikatController::class)->except(['index', 'show']);
     });
 
@@ -101,7 +102,6 @@ Route::middleware(['auth', 'akses.web'])->group(function () {
 
     // Peserta melihat presensi dan sertifikatnya lewat aplikasi mobile.
     Route::middleware('role:admin_blk')->group(function () {
-        Route::resource('absen', AbsenController::class)->only(['index', 'show']);
         Route::resource('sertifikat', SertifikatController::class)->only(['index', 'show']);
     });
 });

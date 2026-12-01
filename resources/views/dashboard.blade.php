@@ -47,7 +47,7 @@
       ['Program Pelatihan', 'book-open', 'Daftar Program Pelatihan', 'Program kejuruan, kurikulum, dan katalog pelatihan vokasi BLK.', 'pelatihan.index', ['admin_blk', 'mitra', 'peserta']],
       ['Jadwal & Kelas', 'calendar', 'Jadwal & Kuota Batch', 'Atur tanggal mulai, tanggal selesai, kuota, tempat, dan status gelombang.', 'jadwal-pelatihan.index', ['admin_blk']],
       ['Kelas', 'graduation-cap', 'Pendaftaran Peserta Kelas', 'Kelola penempatan, verifikasi pendaftaran, dan daftar anggota kelas.', 'kelas-pelatihan.index', ['admin_blk']],
-      ['Absensi', 'clipboard-check', 'Presensi Peserta Harian', 'Pencatatan hadir, izin, sakit, dan alpa peserta pelatihan harian.', 'absen.index', ['admin_blk', 'peserta']],
+      ['Absensi', 'clipboard-check', 'Rekap Presensi Peserta', 'Rekap hadir, izin, sakit, dan alpa peserta per program dan angkatan.', 'absen.rekap', ['admin_blk']],
       ['Sertifikat', 'award', 'Penerbitan Sertifikat', 'Penomoran, tanggal terbit, dan unggah berkas sertifikat digital kelulusan.', 'sertifikat.index', ['admin_blk', 'peserta']],
     ] as [$label, $icon, $title, $description, $route, $roles])
       @continue(! in_array(auth()->user()->role, $roles, true))

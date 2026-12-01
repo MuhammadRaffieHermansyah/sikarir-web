@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Absen;
 use App\Models\AdminBlk;
+use App\Models\Angkatan;
 use App\Models\DaftarLowongan;
 use App\Models\DaftarPelatihan;
 use App\Models\DurasiPelatihan;
@@ -284,10 +285,15 @@ class DatabaseSeeder extends Seeder
         |--------------------------------------------------------------------------
         */
         $jadwals = collect();
+        $tahun = (int) Carbon::now()->format('Y');
+        $angkatanLalu = Angkatan::create(['nama' => 'Angkatan I '.$tahun, 'tahun' => $tahun]);
+        $angkatanKini = Angkatan::create(['nama' => 'Angkatan II '.$tahun, 'tahun' => $tahun]);
+        $angkatanDepan = Angkatan::create(['nama' => 'Angkatan III '.$tahun, 'tahun' => $tahun]);
 
         // Jadwal 1: Sedang Berlangsung (Aktif hari ini)
         $jadwalAktif = JadwalPelatihan::create([
             'id_pelatihan' => $pelatihans[0]->id_pelatihan,
+            'id_angkatan' => $angkatanKini->id_angkatan,
             'tanggal_mulai' => Carbon::now()->subDays(10)->format('Y-m-d'),
             'tanggal_selesai' => Carbon::now()->addDays(20)->format('Y-m-d'),
             'jam_mulai' => '08:00:00',
@@ -301,6 +307,7 @@ class DatabaseSeeder extends Seeder
         // Jadwal 2: Selesai (Untuk pembuktian sertifikat)
         $jadwalSelesai = JadwalPelatihan::create([
             'id_pelatihan' => $pelatihans[1]->id_pelatihan,
+            'id_angkatan' => $angkatanLalu->id_angkatan,
             'tanggal_mulai' => Carbon::now()->subDays(60)->format('Y-m-d'),
             'tanggal_selesai' => Carbon::now()->subDays(15)->format('Y-m-d'),
             'jam_mulai' => '08:00:00',
@@ -332,6 +339,7 @@ class DatabaseSeeder extends Seeder
             $jadwals->push(
                 JadwalPelatihan::create([
                     'id_pelatihan' => $pelatihans[$i]->id_pelatihan,
+                    'id_angkatan' => $angkatanDepan->id_angkatan,
                     'tanggal_mulai' => $mulai->format('Y-m-d'),
                     'tanggal_selesai' => $selesai->format('Y-m-d'),
                     'jam_mulai' => '08:30:00',

@@ -62,13 +62,13 @@ test('peserta can not open absen and sertifikat pages on web', function (string 
         ->assertRedirect(route('login'));
 
     $this->assertGuest();
-})->with(['/absen', '/sertifikat']);
+})->with(['/absen/rekap', '/sertifikat']);
 
 test('mitra is redirected to dashboard when accessing absen routes', function () {
     $user = User::factory()->create(['role' => 'mitra']);
 
     $this->actingAs($user)
-        ->get('/absen')
+        ->get('/absen/rekap')
         ->assertRedirect(route('dashboard'))
         ->assertSessionHas('error');
 });
