@@ -62,11 +62,11 @@ class MitraController extends Controller
     {
         $validated = $request->validate([
             'logo_perusahaan' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'nama' => 'required|string|max:255|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
-            'nama_perusahaan' => 'required|unique:mitras,nama_perusahaan|string|max:255|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
+            'nama' => 'required|string|max:150|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
+            'nama_perusahaan' => 'required|unique:mitras,nama_perusahaan|string|max:150|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
             'id_user' => 'required|exists:users,id|unique:mitras,id_user',
             'jenis_mitra' => 'required|string|max:100',
-            'bidang_usaha' => 'required|string|max:255|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
+            'bidang_usaha' => 'required|string|max:150|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
             'no_telp' => 'required|string|min:10|max:13|regex:/^[0-9]+$/',
             'no_izin' => 'required|string|max:100|regex:/^[a-zA-Z0-9\s\/.\-]+$/|unique:mitras,no_izin',
             'jabatan_pic' => 'required|string|max:100|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
@@ -162,11 +162,11 @@ class MitraController extends Controller
 
         $validated = $request->validate([
             'logo_perusahaan' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'nama' => 'nullable|string|max:255|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
-            'nama_perusahaan' => ['required', 'string', 'max:255', 'regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u', Rule::unique('mitras', 'nama_perusahaan')->ignore($id, 'id_mitra')],
+            'nama' => 'nullable|string|max:150|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
+            'nama_perusahaan' => ['required', 'string', 'max:150', 'regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u', Rule::unique('mitras', 'nama_perusahaan')->ignore($id, 'id_mitra')],
             'id_user' => ['required', 'exists:users,id', Rule::unique('mitras', 'id_user')->ignore($id, 'id_mitra')],
             'jenis_mitra' => 'required|string|max:100',
-            'bidang_usaha' => 'required|string|max:255|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
+            'bidang_usaha' => 'required|string|max:150|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
             'no_telp' => 'required|string|min:10|max:13|regex:/^[0-9]+$/',
             'no_izin' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\/.\-]+$/', Rule::unique('mitras', 'no_izin')->ignore($id, 'id_mitra')],
             'jabatan_pic' => 'required|string|max:100|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
