@@ -5,7 +5,7 @@
 @section('content')
   <x-ui.page-header
     title="Katalog Program Pelatihan"
-    description="Kelola kurikulum kejuruan, kuota siswa, durasi jam pelatihan, dan alokasi instruktur vokasi terstandarisasi."
+    description="Kelola kurikulum kejuruan, kuota siswa, dan durasi jam pelatihan. Instruktur ditugaskan pada tiap jadwal dan kelas."
   >
     <x-slot:breadcrumb>
       <x-ui.breadcrumb>
@@ -98,7 +98,7 @@
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Program Kejuruan</x-ui.table-head>
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Alokasi Kuota</x-ui.table-head>
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Durasi Belajar</x-ui.table-head>
-            <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Penanggung Jawab</x-ui.table-head>
+            <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Instruktur</x-ui.table-head>
             <x-ui.table-head class="px-4 text-end text-xs font-semibold uppercase tracking-wide text-muted-foreground">Aksi</x-ui.table-head>
           </x-ui.table-row>
         </x-ui.table-header>
@@ -157,7 +157,7 @@
               </x-ui.table-cell>
 
               <x-ui.table-cell class="px-4 py-3">
-                @php($penanggungJawab = $pelatihan->instruktur?->nama ?? $pelatihan->admin?->nama ?? 'Belum Ditunjuk')
+                @php($penanggungJawab = $pelatihan->jadwalTerbaru?->instruktur?->nama ?? 'Belum ada jadwal')
 
                 <div class="flex items-center gap-2">
                   <x-ui.avatar class="size-6">
