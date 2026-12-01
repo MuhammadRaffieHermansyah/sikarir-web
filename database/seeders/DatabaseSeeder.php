@@ -318,17 +318,33 @@ class DatabaseSeeder extends Seeder
         ]);
         $jadwals->push($jadwalSelesai);
 
-        // Jadwal 3-5: Tersedia / Akan Datang
+        // Jadwal 3-5: Tersedia / Akan Datang.
+        // Ruangan dipakai bergiliran; jadwal berikutnya di ruangan yang sama baru mulai
+        // setelah jadwal sebelumnya selesai supaya data demo tidak bentrok.
+        $ruanganTerpakaiSampai = [
+            $ruanganWorkshops->first()->id => Carbon::parse($jadwalAktif->tanggal_selesai),
+        ];
+
         for ($i = 2; $i < $pelatihans->count(); $i++) {
+            $idRuangan = $ruanganWorkshops[$i % $ruanganWorkshops->count()]->id;
+            $mulai = Carbon::now()->addDays(15 + ($i * 7));
+
+            if (isset($ruanganTerpakaiSampai[$idRuangan]) && $mulai->lte($ruanganTerpakaiSampai[$idRuangan])) {
+                $mulai = $ruanganTerpakaiSampai[$idRuangan]->copy()->addDay();
+            }
+
+            $selesai = $mulai->copy()->addDays(30);
+            $ruanganTerpakaiSampai[$idRuangan] = $selesai;
+
             $jadwals->push(
                 JadwalPelatihan::create([
                     'id_pelatihan' => $pelatihans[$i]->id_pelatihan,
-                    'tanggal_mulai' => Carbon::now()->addDays(15 + ($i * 7))->format('Y-m-d'),
-                    'tanggal_selesai' => Carbon::now()->addDays(45 + ($i * 7))->format('Y-m-d'),
+                    'tanggal_mulai' => $mulai->format('Y-m-d'),
+                    'tanggal_selesai' => $selesai->format('Y-m-d'),
                     'jam_mulai' => '08:30:00',
                     'jam_selesai' => '15:30:00',
                     'id_instruktur' => $pelatihans[$i]->id_instruktur,
-                    'id_ruangan_workshop' => $ruanganWorkshops[$i % $ruanganWorkshops->count()]->id,
+                    'id_ruangan_workshop' => $idRuangan,
                     'lokasi_latitude' => -8.1763,
                     'lokasi_longitude' => 113.7007,
                     'radius_meter' => 100,
