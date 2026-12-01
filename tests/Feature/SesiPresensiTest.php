@@ -14,6 +14,9 @@ beforeEach(function () {
     $this->instruktur = Instruktur::factory()->create(['id_user' => $this->userInstruktur->id]);
     $this->jadwal = JadwalPelatihan::factory()->create([
         'id_instruktur' => $this->instruktur->id,
+        // Sesi dibuat untuk hari ini, jadi periode jadwal harus mencakup hari ini.
+        'tanggal_mulai' => today()->subDays(7)->toDateString(),
+        'tanggal_selesai' => today()->addDays(30)->toDateString(),
         'lokasi_latitude' => null,
         'lokasi_longitude' => null,
     ]);
