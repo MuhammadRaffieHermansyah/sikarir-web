@@ -113,7 +113,7 @@
           <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <x-ui.field data-invalid="{{ $errors->has('jam_mulai') ? 'true' : 'false' }}">
               <x-ui.field-label for="jam_mulai">Jam Mulai Belajar</x-ui.field-label>
-              <x-ui.input type="time" name="jam_mulai" id="jam_mulai" :value="old('jam_mulai', '07:00')" />
+              <x-ui.input type="time" name="jam_mulai" id="jam_mulai" :value="old('jam_mulai', '07:00')" required />
               <x-ui.field-error :messages="$errors->get('jam_mulai')" />
             </x-ui.field>
 
@@ -149,8 +149,8 @@
             </x-ui.field>
 
             <x-ui.field data-invalid="{{ $errors->has('id_ruangan_workshop') ? 'true' : 'false' }}">
-              <x-ui.field-label for="id_ruangan_workshop">Ruangan Workshop</x-ui.field-label>
-              <x-ui.select name="id_ruangan_workshop" id="id_ruangan_workshop" native class="w-full">
+              <x-ui.field-label for="id_ruangan_workshop">Ruangan Workshop <span class="text-destructive">*</span></x-ui.field-label>
+              <x-ui.select name="id_ruangan_workshop" id="id_ruangan_workshop" native class="w-full" required>
                 <option value="">-- Pilih Ruangan Workshop --</option>
                 @foreach ($ruanganWorkshops as $ruangan)
                   <option value="{{ $ruangan->id }}" @selected(old('id_ruangan_workshop') == $ruangan->id)>

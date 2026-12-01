@@ -55,7 +55,9 @@ class JadwalPelatihanController extends Controller
     )]
     public function store(StoreJadwalPelatihanRequest $request): JsonResponse
     {
+        JadwalPelatihan::pastikanTidakBentrok($request->validated());
         $jadwal = JadwalPelatihan::create($request->validated());
+
         return (new JadwalPelatihanResource($jadwal))->response()->setStatusCode(201);
     }
 
@@ -65,7 +67,7 @@ class JadwalPelatihanController extends Controller
         tags: ['Jadwal Pelatihan'],
         security: [['sanctum' => []]],
         parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
             new OA\Response(response: 200, description: 'Detail jadwal pelatihan'),
@@ -75,6 +77,7 @@ class JadwalPelatihanController extends Controller
     public function show(int $id): JsonResponse
     {
         $jadwal = JadwalPelatihan::with($this->relations())->findOrFail($id);
+
         return (new JadwalPelatihanResource($jadwal))->response();
     }
 
@@ -84,7 +87,7 @@ class JadwalPelatihanController extends Controller
         tags: ['Jadwal Pelatihan'],
         security: [['sanctum' => []]],
         parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
         ],
         requestBody: new OA\RequestBody(
             required: true,
@@ -109,7 +112,9 @@ class JadwalPelatihanController extends Controller
     public function update(UpdateJadwalPelatihanRequest $request, int $id): JsonResponse
     {
         $jadwal = JadwalPelatihan::findOrFail($id);
+        JadwalPelatihan::pastikanTidakBentrok($request->validated(), $jadwal);
         $jadwal->update($request->validated());
+
         return (new JadwalPelatihanResource($jadwal->fresh()->load($this->relations())))->response();
     }
 
@@ -119,7 +124,7 @@ class JadwalPelatihanController extends Controller
         tags: ['Jadwal Pelatihan'],
         security: [['sanctum' => []]],
         parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
             new OA\Response(response: 200, description: 'Jadwal berhasil dihapus'),
@@ -130,6 +135,7 @@ class JadwalPelatihanController extends Controller
     {
         $jadwal = JadwalPelatihan::findOrFail($id);
         $jadwal->delete();
+
         return response()->json(['message' => 'Data berhasil dihapus']);
     }
 
