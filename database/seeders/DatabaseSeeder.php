@@ -265,12 +265,14 @@ class DatabaseSeeder extends Seeder
         ];
 
         $pelatihans = collect();
+        // Instruktur tiap program hanya dipakai untuk jadwal demo di bawah.
+        $instrukturProgram = [];
         foreach ($pelatihanData as $idx => $item) {
             $durasiItem = $durations[$idx % $durations->count()] ?? $durations->first();
+            $instrukturProgram[$idx] = ($instrukturs->firstWhere('nama', $item['instruktur']) ?? $instrukturs->first())->id;
             $pelatihans->push(
                 DaftarPelatihan::create([
                     'id_admin' => $demoAdmin->id_admin,
-                    'id_instruktur' => ($instrukturs->firstWhere('nama', $item['instruktur']) ?? $instrukturs->first())->id,
                     'nama_pelatihan' => $item['nama'],
                     'deskripsi_pelatihan' => $item['deskripsi'],
                     'id_durasi' => $durasiItem->id_durasi,
@@ -293,7 +295,7 @@ class DatabaseSeeder extends Seeder
             'tanggal_selesai' => Carbon::now()->addDays(20)->format('Y-m-d'),
             'jam_mulai' => '08:00:00',
             'jam_selesai' => '15:00:00',
-            'id_instruktur' => $pelatihans[0]->id_instruktur,
+            'id_instruktur' => $instrukturProgram[0],
             'id_ruangan_workshop' => $ruanganWorkshops->first()->id,
             'lokasi_latitude' => -8.1763,
             'lokasi_longitude' => 113.7007,
@@ -309,7 +311,7 @@ class DatabaseSeeder extends Seeder
             'tanggal_selesai' => Carbon::now()->subDays(15)->format('Y-m-d'),
             'jam_mulai' => '08:00:00',
             'jam_selesai' => '16:00:00',
-            'id_instruktur' => $pelatihans[1]->id_instruktur,
+            'id_instruktur' => $instrukturProgram[1],
             'id_ruangan_workshop' => $ruanganWorkshops[1]->id ?? $ruanganWorkshops->first()->id,
             'lokasi_latitude' => -8.1763,
             'lokasi_longitude' => 113.7007,
@@ -343,7 +345,7 @@ class DatabaseSeeder extends Seeder
                     'tanggal_selesai' => $selesai->format('Y-m-d'),
                     'jam_mulai' => '08:30:00',
                     'jam_selesai' => '15:30:00',
-                    'id_instruktur' => $pelatihans[$i]->id_instruktur,
+                    'id_instruktur' => $instrukturProgram[$i],
                     'id_ruangan_workshop' => $idRuangan,
                     'lokasi_latitude' => -8.1763,
                     'lokasi_longitude' => 113.7007,
