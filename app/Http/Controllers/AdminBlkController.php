@@ -31,7 +31,7 @@ class AdminBlkController extends Controller
     {
         $validated = $request->validate([
             'id_user' => 'required|exists:users,id|unique:admin_blks,id_user',
-            'nama' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
+            'nama' => 'required|string|max:150|regex:/^[a-zA-Z\s]+$/',
         ], [
             'id_user.required' => 'Pengguna wajib dipilih.',
             'id_user.exists' => 'Pengguna tidak ditemukan.',
@@ -69,7 +69,7 @@ class AdminBlkController extends Controller
 
         $validated = $request->validate([
             'id_user' => 'required|exists:users,id|unique:admin_blks,id_user,'.$admin->id_admin.',id_admin',
-            'nama' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
+            'nama' => 'required|string|max:150|regex:/^[a-zA-Z\s]+$/',
         ], [
             'id_user.required' => 'Pengguna wajib dipilih.',
             'id_user.exists' => 'Pengguna tidak ditemukan.',

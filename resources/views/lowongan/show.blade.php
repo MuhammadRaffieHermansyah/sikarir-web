@@ -11,7 +11,7 @@
       <x-ui.breadcrumb>
         <x-ui.breadcrumb-list>
           <x-ui.breadcrumb-item>
-            <x-ui.breadcrumb-link href="{{ route('admin-blk.index') }}">Beranda</x-ui.breadcrumb-link>
+            <x-ui.breadcrumb-link href="{{ route('dashboard') }}">Beranda</x-ui.breadcrumb-link>
           </x-ui.breadcrumb-item>
           <x-ui.breadcrumb-separator />
           <x-ui.breadcrumb-item>
@@ -37,9 +37,14 @@
       <x-ui.card-content>
     <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
       <div class="flex items-center gap-5">
-        <span class="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary text-2xl font-black text-primary-foreground">
-          {{ strtoupper(substr($lowongan->mitra->nama_perusahaan ?? 'M', 0, 2)) }}
-        </span>
+        @if ($lowongan->mitra?->logo_url)
+          <img src="{{ $lowongan->mitra->logo_url }}" alt="Logo {{ $lowongan->mitra->nama_perusahaan }}"
+            class="size-16 shrink-0 rounded-2xl border border-border bg-white object-contain p-1.5">
+        @else
+          <span class="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary text-2xl font-black text-primary-foreground">
+            {{ strtoupper(substr($lowongan->mitra->nama_perusahaan ?? 'M', 0, 2)) }}
+          </span>
+        @endif
 
         <div>
           <div class="flex flex-wrap items-center gap-2.5">

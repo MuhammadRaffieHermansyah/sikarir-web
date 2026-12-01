@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Mitra extends Model
 {
@@ -69,6 +70,11 @@ class Mitra extends Model
     public function getIdAttribute()
     {
         return $this->getKey();
+    }
+
+    public function getLogoUrlAttribute(): ?string
+    {
+        return $this->logo_perusahaan ? Storage::url($this->logo_perusahaan) : null;
     }
 
     public function getTeleponAttribute()

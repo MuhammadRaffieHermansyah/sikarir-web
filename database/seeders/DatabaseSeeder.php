@@ -265,12 +265,14 @@ class DatabaseSeeder extends Seeder
         ];
 
         $pelatihans = collect();
+        // Instruktur tiap program hanya dipakai untuk jadwal demo di bawah.
+        $instrukturProgram = [];
         foreach ($pelatihanData as $idx => $item) {
             $durasiItem = $durations[$idx % $durations->count()] ?? $durations->first();
+            $instrukturProgram[$idx] = ($instrukturs->firstWhere('nama', $item['instruktur']) ?? $instrukturs->first())->id;
             $pelatihans->push(
                 DaftarPelatihan::create([
                     'id_admin' => $demoAdmin->id_admin,
-                    'id_instruktur' => ($instrukturs->firstWhere('nama', $item['instruktur']) ?? $instrukturs->first())->id,
                     'nama_pelatihan' => $item['nama'],
                     'deskripsi_pelatihan' => $item['deskripsi'],
                     'id_durasi' => $durasiItem->id_durasi,
@@ -293,11 +295,8 @@ class DatabaseSeeder extends Seeder
             'tanggal_selesai' => Carbon::now()->addDays(20)->format('Y-m-d'),
             'jam_mulai' => '08:00:00',
             'jam_selesai' => '15:00:00',
-            'id_instruktur' => $pelatihans[0]->id_instruktur,
+            'id_instruktur' => $instrukturProgram[0],
             'id_ruangan_workshop' => $ruanganWorkshops->first()->id,
-            'lokasi_latitude' => -8.1763,
-            'lokasi_longitude' => 113.7007,
-            'radius_meter' => 100,
             'status' => 'berlangsung',
         ]);
         $jadwals->push($jadwalAktif);
@@ -309,11 +308,8 @@ class DatabaseSeeder extends Seeder
             'tanggal_selesai' => Carbon::now()->subDays(15)->format('Y-m-d'),
             'jam_mulai' => '08:00:00',
             'jam_selesai' => '16:00:00',
-            'id_instruktur' => $pelatihans[1]->id_instruktur,
+            'id_instruktur' => $instrukturProgram[1],
             'id_ruangan_workshop' => $ruanganWorkshops[1]->id ?? $ruanganWorkshops->first()->id,
-            'lokasi_latitude' => -8.1763,
-            'lokasi_longitude' => 113.7007,
-            'radius_meter' => 100,
             'status' => 'selesai',
         ]);
         $jadwals->push($jadwalSelesai);
@@ -343,11 +339,8 @@ class DatabaseSeeder extends Seeder
                     'tanggal_selesai' => $selesai->format('Y-m-d'),
                     'jam_mulai' => '08:30:00',
                     'jam_selesai' => '15:30:00',
-                    'id_instruktur' => $pelatihans[$i]->id_instruktur,
+                    'id_instruktur' => $instrukturProgram[$i],
                     'id_ruangan_workshop' => $idRuangan,
-                    'lokasi_latitude' => -8.1763,
-                    'lokasi_longitude' => 113.7007,
-                    'radius_meter' => 100,
                     'status' => 'tersedia',
                 ])
             );
@@ -414,9 +407,6 @@ class DatabaseSeeder extends Seeder
                     'tanggal' => $tanggalSesi->format('Y-m-d'),
                     'jam_mulai' => '08:00',
                     'jam_selesai' => '10:00',
-                    'lokasi_latitude' => -8.1763,
-                    'lokasi_longitude' => 113.7007,
-                    'radius_meter' => 100,
                     'absen_dibuka' => false,
                 ]
             );
@@ -560,7 +550,6 @@ class DatabaseSeeder extends Seeder
                 'tanggal_melamar' => Carbon::now()->subDays(3)->format('Y-m-d'),
                 'status' => 'diproses',
                 'catatan_pelamar' => 'Saya lulusan terbaik Pelatihan Web BLK Jember dengan portofolio proyek payment dashboard.',
-                'catatan_mitra' => 'Kandidat potensial, jadwalkan tes teknis online minggu depan.',
                 'resume_url' => 'https://example.com/resumes/ahmad_syahputra_cv.pdf',
             ]
         );
@@ -575,7 +564,6 @@ class DatabaseSeeder extends Seeder
                 'tanggal_melamar' => Carbon::now()->subDays(1)->format('Y-m-d'),
                 'status' => 'melamar',
                 'catatan_pelamar' => 'Berminat pada penempatan area Jember dan sekitarnya.',
-                'catatan_mitra' => null,
                 'resume_url' => 'https://example.com/resumes/ahmad_syahputra_cv.pdf',
             ]
         );
@@ -593,7 +581,6 @@ class DatabaseSeeder extends Seeder
                         'tanggal_melamar' => Carbon::now()->subDays(rand(1, 10))->format('Y-m-d'),
                         'status' => fake()->randomElement(['melamar', 'diproses', 'wawancara', 'diterima', 'ditolak']),
                         'catatan_pelamar' => fake()->optional()->sentence(),
-                        'catatan_mitra' => fake()->optional()->sentence(),
                         'resume_url' => 'https://example.com/resumes/'.fake()->uuid().'.pdf',
                     ]
                 );

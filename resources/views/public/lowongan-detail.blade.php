@@ -110,15 +110,26 @@
         <x-ui.card class="space-y-4">
           <h3 class="border-b border-border pb-2 text-xs font-bold text-foreground">Info Perusahaan</h3>
 
+          <div class="flex items-center gap-3">
+            @if ($mitra?->logo_url)
+              <img
+                src="{{ $mitra->logo_url }}"
+                alt="Logo {{ $mitra->nama_perusahaan }}"
+                class="size-12 shrink-0 rounded-xl border border-border bg-white object-contain p-1"
+                loading="lazy"
+              >
+            @else
+              <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
+                <x-lucide-building-2 class="size-5" />
+              </span>
+            @endif
+            <div class="min-w-0">
+              <div class="truncate text-sm font-bold text-foreground">{{ $mitra->nama_perusahaan ?? '-' }}</div>
+              <div class="truncate text-xs text-muted-foreground">{{ $mitra->bidang_usaha ?? 'Mitra Industri' }}</div>
+            </div>
+          </div>
+
           <div class="space-y-3 text-xs">
-            <div>
-              <span class="mb-0.5 block text-muted-foreground">Perusahaan</span>
-              <span class="font-bold text-foreground">{{ $mitra->nama_perusahaan ?? '-' }}</span>
-            </div>
-            <div>
-              <span class="mb-0.5 block text-muted-foreground">Bidang Usaha</span>
-              <span class="font-semibold text-foreground">{{ $mitra->bidang_usaha ?? '-' }}</span>
-            </div>
             <div>
               <span class="mb-0.5 block text-muted-foreground">Wilayah</span>
               <span class="font-semibold text-foreground">{{ $wilayah !== '' ? $wilayah : '-' }}</span>

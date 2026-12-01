@@ -5,7 +5,7 @@ namespace App\Models;
 use Database\Factories\BidangKeahlianFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class BidangKeahlian extends Model
 {
@@ -19,10 +19,12 @@ class BidangKeahlian extends Model
     ];
 
     /**
-     * Instruktur menyimpan nama bidang keahlian sebagai teks.
+     * Instruktur yang memiliki bidang keahlian ini (sebagai bidang 1, 2, atau 3).
      */
-    public function instruktur(): HasMany
+    public function instruktur(): BelongsToMany
     {
-        return $this->hasMany(Instruktur::class, 'bidang_keahlian', 'nama');
+        return $this->belongsToMany(Instruktur::class, 'instruktur_bidang_keahlian', 'id_bidang_keahlian', 'id_instruktur')
+            ->withPivot('urutan')
+            ->withTimestamps();
     }
 }
