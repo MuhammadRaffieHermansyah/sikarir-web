@@ -67,7 +67,7 @@
               <x-ui.select name="id_peserta" id="id_peserta" native class="w-full">
                 <option value="">-- Pilih Peserta --</option>
                 @foreach ($pesertas as $p)
-                  <option value="{{ $p->id_peserta ?? $p->id }}" @selected(old('id_peserta') == ($p->id_peserta ?? $p->id))>
+                  <option value="{{ $p->id_peserta ?? $p->id }}" @selected(old('id_peserta', request('id_peserta')) == ($p->id_peserta ?? $p->id))>
                     {{ $p->nama ?? 'Peserta #' . ($p->id_peserta ?? $p->id) }} {{ isset($p->nomor_peserta) ? '(' . $p->nomor_peserta . ')' : '' }}
                   </option>
                 @endforeach
@@ -80,7 +80,7 @@
               <x-ui.select name="id_jadwal" id="id_jadwal" native class="w-full">
                 <option value="">-- Pilih Jadwal --</option>
                 @foreach ($jadwals as $j)
-                  <option value="{{ $j->id_jadwal ?? $j->id }}" @selected(old('id_jadwal') == ($j->id_jadwal ?? $j->id))>
+                  <option value="{{ $j->id_jadwal ?? $j->id }}" @selected(old('id_jadwal', request('id_jadwal')) == ($j->id_jadwal ?? $j->id))>
                     {{ $j->pelatihan->nama_pelatihan ?? '-' }} {{ $j->tanggal_mulai ? '— ' . \Carbon\Carbon::parse($j->tanggal_mulai)->format('d M Y') : '' }}
                   </option>
                 @endforeach
