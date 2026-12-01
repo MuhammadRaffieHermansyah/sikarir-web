@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Angkatan;
 use App\Models\DaftarPelatihan;
 use App\Models\Instruktur;
 use App\Models\JadwalPelatihan;
@@ -20,6 +21,7 @@ class JadwalPelatihanFactory extends Factory
 
         return [
             'id_pelatihan' => DaftarPelatihan::factory(),
+            'id_angkatan' => Angkatan::factory(),
             'tanggal_mulai' => $tanggalMulai->format('Y-m-d'),
             'tanggal_selesai' => $tanggalSelesai->format('Y-m-d'),
             'jam_mulai' => fake()->randomElement(['08:00:00', '08:30:00', '09:00:00']),

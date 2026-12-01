@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Angkatan;
 use App\Models\DaftarPelatihan;
 use App\Models\Instruktur;
 use App\Models\JadwalPelatihan;
@@ -27,6 +28,7 @@ function jadwalBaru(array $ubah = []): array
 {
     return [
         'id_pelatihan' => DaftarPelatihan::factory()->create()->id_pelatihan,
+        'id_angkatan' => Angkatan::factory()->create()->id_angkatan,
         'tanggal_mulai' => '2027-03-10',
         'tanggal_selesai' => '2027-03-25',
         'jam_mulai' => '09:00',
@@ -73,6 +75,7 @@ test('jadwal yang sudah selesai tidak dihitung bentrok', function () {
 test('mengedit jadwal sendiri tidak dianggap bentrok, tapi pindah ke ruangan terpakai ditolak', function () {
     $data = [
         'id_pelatihan' => $this->jadwalLama->id_pelatihan,
+        'id_angkatan' => $this->jadwalLama->id_angkatan,
         'tanggal_mulai' => '2027-03-01',
         'tanggal_selesai' => '2027-03-20',
         'jam_mulai' => '08:00',

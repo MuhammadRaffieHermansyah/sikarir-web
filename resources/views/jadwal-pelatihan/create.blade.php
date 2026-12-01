@@ -62,6 +62,22 @@
         </x-ui.card-header>
 
         <x-ui.card-content class="space-y-5">
+          <x-ui.field data-invalid="{{ $errors->has('id_angkatan') ? 'true' : 'false' }}">
+            <x-ui.field-label for="id_angkatan">Angkatan <span class="text-destructive">*</span></x-ui.field-label>
+            <x-ui.select name="id_angkatan" id="id_angkatan" native class="w-full" required>
+              <option value="">-- Pilih Angkatan --</option>
+              @foreach ($angkatans as $angkatan)
+                <option value="{{ $angkatan->id_angkatan }}" @selected(old('id_angkatan') == $angkatan->id_angkatan)>
+                  {{ $angkatan->nama }} ({{ $angkatan->tahun }})
+                </option>
+              @endforeach
+            </x-ui.select>
+            <x-ui.field-description>
+              Belum ada angkatan yang cocok? <a href="{{ route('angkatan.create') }}" class="font-semibold text-primary underline">Tambah angkatan</a>.
+            </x-ui.field-description>
+            <x-ui.field-error :messages="$errors->get('id_angkatan')" />
+          </x-ui.field>
+
           <x-ui.field data-invalid="{{ $errors->has('id_pelatihan') ? 'true' : 'false' }}">
             <x-ui.field-label for="id_pelatihan">Program Kejuruan Pelatihan <span class="text-destructive">*</span></x-ui.field-label>
             <x-ui.select name="id_pelatihan" id="id_pelatihan" native class="w-full" required>

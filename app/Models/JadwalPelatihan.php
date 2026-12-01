@@ -25,7 +25,7 @@ class JadwalPelatihan extends Model
     protected $primaryKey = 'id_jadwal';
 
     protected $fillable = [
-        'id_pelatihan', 'tanggal_mulai', 'tanggal_selesai',
+        'id_pelatihan', 'id_angkatan', 'tanggal_mulai', 'tanggal_selesai',
         'jam_mulai', 'jam_selesai', 'id_instruktur',
         'id_ruangan_workshop', 'status',
     ];
@@ -102,6 +102,11 @@ class JadwalPelatihan extends Model
     public function pelatihan()
     {
         return $this->belongsTo(DaftarPelatihan::class, 'id_pelatihan');
+    }
+
+    public function angkatan()
+    {
+        return $this->belongsTo(Angkatan::class, 'id_angkatan');
     }
 
     public function instruktur()
