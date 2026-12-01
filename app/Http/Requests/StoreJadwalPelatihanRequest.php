@@ -21,7 +21,6 @@ class StoreJadwalPelatihanRequest extends FormRequest
             'jam_selesai' => 'nullable|date_format:H:i',
             'id_instruktur' => 'nullable|exists:instruktur,id',
             'id_ruangan_workshop' => 'nullable|exists:ruangan_workshop,id',
-            'tempat' => 'nullable|string|max:255',
             'status' => 'nullable|in:tersedia,berlangsung,selesai',
         ];
     }

@@ -13,6 +13,6 @@ class StoreAdminBlkRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['id_user' => 'required|exists:users,id|unique:admin_blks,id_user', 'nama' => 'nullable|string|max:255'];
+        return ['id_user' => 'required|exists:users,id|unique:admin_blks,id_user', 'nama' => 'nullable|string|max:150'];
     }
 }

@@ -19,9 +19,7 @@ class LamaranLowonganFactory extends Factory
             'tanggal_melamar' => fake()->dateTimeBetween('-1 month', 'now')->format('Y-m-d'),
             'status' => fake()->randomElement(['melamar', 'diproses', 'wawancara', 'diterima', 'ditolak']),
             'catatan_pelamar' => fake()->optional()->sentence(),
-            'catatan_mitra' => fake()->optional()->sentence(),
-            'resume_url' => 'https://example.com/resumes/' . fake()->uuid() . '.pdf',
+            'resume_url' => 'https://example.com/resumes/'.fake()->uuid().'.pdf',
         ];
     }
 }
-

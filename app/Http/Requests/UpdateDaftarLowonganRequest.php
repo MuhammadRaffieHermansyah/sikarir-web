@@ -18,27 +18,27 @@ class UpdateDaftarLowonganRequest extends FormRequest
         $lowonganId = $this->route('id') ?? $this->route('lowongan');
         $idMitra = $this->input('id_mitra');
 
-        if (!$idMitra && $lowonganId) {
+        if (! $idMitra && $lowonganId) {
             $lowongan = is_numeric($lowonganId) ? DaftarLowongan::find($lowonganId) : null;
             $idMitra = $lowongan?->id_mitra ?? auth()->user()?->mitra?->id_mitra;
         }
 
         return [
-            'id_mitra'        => 'sometimes|nullable|exists:mitras,id_mitra',
-            'judul_lowongan'  => [
+            'id_mitra' => 'sometimes|nullable|exists:mitras,id_mitra',
+            'judul_lowongan' => [
                 'sometimes',
                 'required',
                 'string',
-                'max:255',
+                'max:100',
                 $idMitra
                     ? Rule::unique('daftar_lowongan', 'judul_lowongan')->where('id_mitra', $idMitra)->ignore($lowonganId, 'id_lowongan')
                     : 'nullable',
             ],
-            'lokasi'          => 'sometimes|nullable|string|max:255',
-            'deskripsi'       => 'sometimes|nullable|string',
-            'kualifikasi'     => 'sometimes|nullable|string',
+            'lokasi' => 'sometimes|nullable|string|max:150',
+            'deskripsi' => 'sometimes|nullable|string',
+            'kualifikasi' => 'sometimes|nullable|string',
             'tanggal_posting' => 'sometimes|nullable|date',
-            'status'          => 'sometimes|nullable|in:aktif,ditutup,draft',
+            'status' => 'sometimes|nullable|in:aktif,ditutup,draft',
         ];
     }
 }

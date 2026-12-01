@@ -23,8 +23,8 @@ class RegisterMitraRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'nama_perusahaan' => ['required', 'string', 'max:255', 'unique:mitras,nama_perusahaan'],
+            'name' => ['required', 'string', 'max:150'],
+            'nama_perusahaan' => ['required', 'string', 'max:150', 'unique:mitras,nama_perusahaan'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::defaults()],
             'surat_legalitas' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:2048'],

@@ -35,9 +35,9 @@ class UpdateMitraProfileRequest extends FormRequest
         $teksWilayah = 'regex:/^[\pL\s.,\x27\-]+$/u';
 
         return [
-            'nama_perusahaan' => ['required', 'string', 'max:255', $teksUmum, Rule::unique('mitras', 'nama_perusahaan')->ignore($idMitra, 'id_mitra')],
+            'nama_perusahaan' => ['required', 'string', 'max:150', $teksUmum, Rule::unique('mitras', 'nama_perusahaan')->ignore($idMitra, 'id_mitra')],
             'jenis_mitra' => ['nullable', 'string', Rule::in(self::JENIS_MITRA)],
-            'bidang_usaha' => ['nullable', 'string', 'max:255', $teksUmum],
+            'bidang_usaha' => ['nullable', 'string', 'max:150', $teksUmum],
             'jabatan_pic' => ['nullable', 'string', 'max:100', $teksUmum],
             'no_telp' => ['nullable', 'string', 'min:10', 'max:13', 'regex:/^[0-9]+$/'],
             'no_izin' => ['nullable', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\/.\-]+$/', Rule::unique('mitras', 'no_izin')->ignore($idMitra, 'id_mitra')],
