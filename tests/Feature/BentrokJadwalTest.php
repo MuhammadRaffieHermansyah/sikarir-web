@@ -130,3 +130,56 @@ test('data demo dari seeder tidak berisi jadwal yang bentrok', function () {
         JadwalPelatihan::pastikanTidakBentrok([], $jadwal);
     }
 });
+
+test('program yang sama tidak bisa dijadwalkan lagi selama jadwalnya belum berakhir', function () {
+    $this->actingAs($this->admin)
+        ->post(route('jadwal-pelatihan.store'), jadwalBaru(['id_pelatihan' => $this->jadwalLama->id_pelatihan]))
+        ->assertSessionHasErrors('id_pelatihan')
+        ->assertSessionDoesntHaveErrors(['id_ruangan_workshop', 'id_instruktur']);
+
+    $this->actingAs($this->admin)
+        ->postJson('/api/jadwal-pelatihan', jadwalBaru([
+            'id_pelatihan' => $this->jadwalLama->id_pelatihan,
+            'jam_mulai' => '13:00',
+            'jam_selesai' => '15:00',
+        ]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('id_pelatihan');
+
+    expect(JadwalPelatihan::count())->toBe(1);
+});
+
+test('program yang sama boleh dijadwalkan lagi setelah jadwal sebelumnya berakhir atau selesai', function () {
+    $this->actingAs($this->admin)
+        ->post(route('jadwal-pelatihan.store'), jadwalBaru([
+            'id_pelatihan' => $this->jadwalLama->id_pelatihan,
+            'tanggal_mulai' => '2027-03-21',
+            'tanggal_selesai' => '2027-04-10',
+        ]))
+        ->assertSessionHasNoErrors();
+
+    $this->jadwalLama->update(['status' => 'selesai']);
+
+    $this->actingAs($this->admin)
+        ->post(route('jadwal-pelatihan.store'), jadwalBaru([
+            'id_pelatihan' => $this->jadwalLama->id_pelatihan,
+            'tanggal_mulai' => '2027-03-01',
+            'tanggal_selesai' => '2027-03-15',
+        ]))
+        ->assertSessionHasNoErrors();
+
+    expect(JadwalPelatihan::count())->toBe(3);
+});
+
+test('memindah jadwal ke program yang sedang berjalan ditolak saat edit', function () {
+    $lain = JadwalPelatihan::factory()->create([
+        'tanggal_mulai' => '2027-03-05',
+        'tanggal_selesai' => '2027-03-12',
+        'status' => 'tersedia',
+    ]);
+
+    $this->actingAs($this->admin)
+        ->patchJson("/api/jadwal-pelatihan/{$lain->id_jadwal}", ['id_pelatihan' => $this->jadwalLama->id_pelatihan])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('id_pelatihan');
+});
