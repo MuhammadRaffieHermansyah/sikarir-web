@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -15,7 +16,24 @@ class Mitra extends Model
     protected $fillable = [
         'id_user', 'nama', 'nama_perusahaan', 'jenis_mitra', 'logo_perusahaan', 'provinsi', 'kota', 'alamat', 'no_telp',
         'no_izin', 'surat_legalitas_path', 'surat_permohonan_kerjasama_path', 'is_verified', 'verified_at',
-        'verified_by', 'jabatan_pic', 'bidang_usaha',
+        'verified_by', 'ditolak_at', 'alasan_penolakan', 'jabatan_pic', 'bidang_usaha',
+    ];
+
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_TERVERIFIKASI = 'terverifikasi';
+
+    public const STATUS_DITOLAK = 'ditolak';
+
+    /**
+     * Label status verifikasi untuk tampilan.
+     *
+     * @var array<string, string>
+     */
+    public const STATUS_LABEL = [
+        self::STATUS_PENDING => 'Pending',
+        self::STATUS_TERVERIFIKASI => 'Terverifikasi',
+        self::STATUS_DITOLAK => 'Ditolak',
     ];
 
     /**
@@ -23,7 +41,7 @@ class Mitra extends Model
      *
      * @var list<string>
      */
-    protected $hidden = ['nama'];
+    protected $hidden = ['nama', 'ditolak_at', 'alasan_penolakan'];
 
     /**
      * Kolom profil yang diisi mitra sendiri setelah akun diverifikasi admin,
@@ -64,7 +82,33 @@ class Mitra extends Model
 
     protected function casts(): array
     {
-        return ['is_verified' => 'boolean', 'verified_at' => 'datetime'];
+        return ['is_verified' => 'boolean', 'verified_at' => 'datetime', 'ditolak_at' => 'datetime'];
+    }
+
+    public function statusVerifikasi(): string
+    {
+        return match (true) {
+            $this->is_verified => self::STATUS_TERVERIFIKASI,
+            $this->ditolak_at !== null => self::STATUS_DITOLAK,
+            default => self::STATUS_PENDING,
+        };
+    }
+
+    public function statusVerifikasiLabel(): string
+    {
+        return self::STATUS_LABEL[$this->statusVerifikasi()];
+    }
+
+    /**
+     * Filter mitra menurut status verifikasi.
+     */
+    public function scopeDenganStatus(Builder $query, string $status): Builder
+    {
+        return match ($status) {
+            self::STATUS_TERVERIFIKASI => $query->where('is_verified', true),
+            self::STATUS_DITOLAK => $query->where('is_verified', false)->whereNotNull('ditolak_at'),
+            default => $query->where('is_verified', false)->whereNull('ditolak_at'),
+        };
     }
 
     public function getIdAttribute()

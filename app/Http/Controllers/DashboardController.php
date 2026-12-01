@@ -38,7 +38,7 @@ class DashboardController extends Controller
 
                 // Angka yang perlu ditindaklanjuti admin tidak di-cache agar langsung berubah setelah aksi.
                 $stats += [
-                    'mitra_menunggu' => Mitra::where('is_verified', false)->count(),
+                    'mitra_menunggu' => Mitra::denganStatus(Mitra::STATUS_PENDING)->count(),
                     'pelatihan_berjalan' => JadwalPelatihan::where('status', 'berlangsung')->count(),
                     'lamaran_masuk' => LamaranLowongan::count(),
                     'lamaran_minggu_ini' => LamaranLowongan::where('created_at', '>=', now()->subDays(7))->count(),

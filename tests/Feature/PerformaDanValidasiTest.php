@@ -50,11 +50,11 @@ test('upload gambar pelatihan diperkecil ke webp dan dibuatkan thumbnail', funct
 });
 
 test('logo mitra svg ditolak karena berpotensi xss', function () {
-    $user = User::factory()->mitra()->create();
+    $mitra = Mitra::factory()->create(['is_verified' => true]);
 
-    $this->actingAs($this->admin)->post(route('mitras.store'), [
+    $this->actingAs($mitra->user)->patch(route('profile.mitra.update'), [
+        'nama_perusahaan' => $mitra->nama_perusahaan,
         'logo_perusahaan' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
-        'id_user' => $user->id,
     ])->assertSessionHasErrors('logo_perusahaan');
 });
 
