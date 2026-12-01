@@ -81,6 +81,9 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        return view('dashboard.mitra', compact('mitra', 'statistics', 'lowongans') + ['isVerified' => true]);
+        return view('dashboard.mitra', compact('mitra', 'statistics', 'lowongans') + [
+            'isVerified' => true,
+            'kolomKosong' => $mitra->kolomProfilKosong(),
+        ]);
     }
 }
