@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -26,17 +27,35 @@ class JadwalPelatihan extends Model
         'id_pelatihan', 'tanggal_mulai', 'tanggal_selesai',
         'jam_mulai', 'jam_selesai', 'id_instruktur',
         'id_ruangan_workshop', 'status',
-        // Kolom lokasi GPS untuk validasi presensi
-        'lokasi_latitude', 'lokasi_longitude', 'radius_meter',
     ];
 
     protected $casts = [
         'tanggal_mulai' => 'date',
         'tanggal_selesai' => 'date',
-        'lokasi_latitude' => 'decimal:7',
-        'lokasi_longitude' => 'decimal:7',
-        'radius_meter' => 'integer',
     ];
+
+    /**
+     * Titik presensi tidak lagi disimpan per jadwal. Nilainya diambil dari
+     * config('blk.presensi') dan tetap dikirim di API karena dibaca aplikasi mobile.
+     *
+     * @var list<string>
+     */
+    protected $appends = ['lokasi_latitude', 'lokasi_longitude', 'radius_meter'];
+
+    protected function lokasiLatitude(): Attribute
+    {
+        return Attribute::get(fn (): float => (float) config('blk.presensi.latitude'));
+    }
+
+    protected function lokasiLongitude(): Attribute
+    {
+        return Attribute::get(fn (): float => (float) config('blk.presensi.longitude'));
+    }
+
+    protected function radiusMeter(): Attribute
+    {
+        return Attribute::get(fn (): int => (int) config('blk.presensi.radius_meter'));
+    }
 
     public function getIdAttribute()
     {

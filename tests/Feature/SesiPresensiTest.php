@@ -17,8 +17,6 @@ beforeEach(function () {
         // Sesi dibuat untuk hari ini, jadi periode jadwal harus mencakup hari ini.
         'tanggal_mulai' => today()->subDays(7)->toDateString(),
         'tanggal_selesai' => today()->addDays(30)->toDateString(),
-        'lokasi_latitude' => null,
-        'lokasi_longitude' => null,
     ]);
     $this->peserta = Peserta::factory()->create();
     $this->kelas = KelasPelatihan::factory()->create([

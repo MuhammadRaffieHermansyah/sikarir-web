@@ -18,8 +18,6 @@ beforeEach(function () {
         'status' => 'berlangsung',
         'tanggal_mulai' => today()->subDays(7)->toDateString(),
         'tanggal_selesai' => today()->addDays(30)->toDateString(),
-        'lokasi_latitude' => null,
-        'lokasi_longitude' => null,
     ]);
     KelasPelatihan::factory()->create([
         'id_peserta' => $this->peserta->id_peserta,
@@ -31,8 +29,6 @@ beforeEach(function () {
         'status' => 'berlangsung',
         'tanggal_mulai' => today()->subDays(7)->toDateString(),
         'tanggal_selesai' => today()->addDays(30)->toDateString(),
-        'lokasi_latitude' => null,
-        'lokasi_longitude' => null,
     ]);
 });
 
