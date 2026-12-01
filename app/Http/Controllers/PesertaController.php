@@ -6,7 +6,6 @@ use App\Models\Peserta;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class PesertaController extends Controller
@@ -33,7 +32,12 @@ class PesertaController extends Controller
         }
 
         // Ambil daftar jurusan unik untuk opsi dropdown filter
-        $jurusanList = Cache::remember('peserta.jurusan-list', 300, fn () => Peserta::whereNotNull('jurusan')->distinct()->orderBy('jurusan')->pluck('jurusan'));
+        $jurusanList = Peserta::query()
+            ->whereNotNull('jurusan')
+            ->where('jurusan', '!=', '')
+            ->distinct()
+            ->orderBy('jurusan')
+            ->pluck('jurusan');
 
         // Ambil data terbaru dengan pagination & pertahankan query string URL
         $pesertas = $query->latest('id_peserta')
