@@ -13,6 +13,6 @@ class StoreDaftarPelatihanRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['nama_pelatihan' => 'required|string|max:255', 'deskripsi_pelatihan' => 'nullable|string', 'id_durasi' => 'nullable|exists:durasi_pelatihan,id_durasi', 'kuota' => 'required|integer|min:1'];
+        return ['nama_pelatihan' => 'required|string|max:100', 'deskripsi_pelatihan' => 'nullable|string', 'id_durasi' => 'nullable|exists:durasi_pelatihan,id_durasi', 'kuota' => 'required|integer|min:1'];
     }
 }

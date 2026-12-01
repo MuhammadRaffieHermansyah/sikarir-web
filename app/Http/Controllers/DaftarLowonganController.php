@@ -96,7 +96,7 @@ class DaftarLowonganController extends Controller
                     return $query->where('id_mitra', $mitra->id_mitra);
                 }),
             ],
-            'lokasi' => 'required|string|max:255',
+            'lokasi' => 'required|string|max:150',
             'deskripsi' => 'required|string',
             'kualifikasi' => 'required|string',
             'tanggal_posting' => 'nullable|date',
@@ -170,7 +170,7 @@ class DaftarLowonganController extends Controller
                     })
                     ->ignore($lowongan->id_lowongan, 'id_lowongan'),
             ],
-            'lokasi' => 'required|string|max:255',
+            'lokasi' => 'required|string|max:150',
             'deskripsi' => 'required|string',
             'kualifikasi' => 'required|string',
             'tanggal_posting' => 'nullable|date',

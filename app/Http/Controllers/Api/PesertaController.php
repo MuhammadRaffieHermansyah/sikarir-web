@@ -124,8 +124,8 @@ class PesertaController extends Controller
             'is_disabilitas' => 'nullable|boolean',
             'jenis_disabilitas' => 'nullable|string|max:100',
             'pas_foto' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'name' => 'nullable|string|max:255',
-            'nama' => 'nullable|string|max:255',
+            'name' => 'nullable|string|max:150',
+            'nama' => 'nullable|string|max:150',
         ]);
 
         // `name` adalah kontrak mobile; `nama` hanya alias internal.
