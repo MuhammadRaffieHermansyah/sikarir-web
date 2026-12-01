@@ -83,6 +83,18 @@
             <span class="font-bold text-foreground">{{ $instruktur->nama }}</span>
           </div>
           <div class="flex items-center justify-between gap-3">
+            <span class="text-muted-foreground">Email Login:</span>
+            @if ($instruktur->user)
+              <span class="break-all font-bold text-foreground">{{ $instruktur->user->email }}</span>
+            @else
+              <x-ui.badge tone="warning">Belum punya akun</x-ui.badge>
+            @endif
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-muted-foreground">Nomor WA:</span>
+            <span class="font-bold text-foreground">{{ $instruktur->nomor_wa ?: '-' }}</span>
+          </div>
+          <div class="flex items-center justify-between gap-3">
             <span class="text-muted-foreground">Bidang Keahlian:</span>
             <span class="font-bold text-foreground">{{ $instruktur->bidang_keahlian }}</span>
           </div>
@@ -111,7 +123,7 @@
 
         <x-ui.card-content class="space-y-3">
           <p class="text-xs leading-relaxed text-muted-foreground">
-            Menghapus instruktur ini akan membuat jadwal & kelas terkait kehilangan penugasan instruktur (tidak dihapus).
+            Menghapus instruktur ini juga menghapus akun loginnya. Jadwal & kelas terkait kehilangan penugasan instruktur (tidak dihapus).
           </p>
 
           <form

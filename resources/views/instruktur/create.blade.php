@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Instruktur - SiKarir BLK')
+@section('title', 'Buat Akun Instruktur - SiKarir BLK')
 
 @section('content')
   <x-ui.page-header
-    title="Tambah Instruktur"
-    description="Daftarkan nama instruktur beserta bidang keahliannya."
+    title="Buat Akun Instruktur"
+    description="Buat akun login instruktur untuk aplikasi siKarir beserta data dan bidang keahliannya."
   >
     <x-slot:breadcrumb>
       <x-ui.breadcrumb>
@@ -19,7 +19,7 @@
           </x-ui.breadcrumb-item>
           <x-ui.breadcrumb-separator />
           <x-ui.breadcrumb-item>
-            <x-ui.breadcrumb-page>Tambah Instruktur</x-ui.breadcrumb-page>
+            <x-ui.breadcrumb-page>Buat Akun Instruktur</x-ui.breadcrumb-page>
           </x-ui.breadcrumb-item>
         </x-ui.breadcrumb-list>
       </x-ui.breadcrumb>
@@ -92,6 +92,36 @@
               </x-ui.field-description>
               <x-ui.field-error :messages="$errors->get('bidang_keahlian')" />
             </x-ui.field>
+            <x-ui.field data-invalid="{{ $errors->has('email') ? 'true' : 'false' }}">
+              <x-ui.field-label for="email">Email Login <span class="text-destructive">*</span></x-ui.field-label>
+              <x-ui.input
+                id="email"
+                name="email"
+                type="email"
+                :value="old('email')"
+                maxlength="255"
+                placeholder="Contoh: bambang@sikarir.com"
+                autocomplete="off"
+                required
+              />
+              <x-ui.field-description>Dipakai instruktur untuk login di aplikasi siKarir. Sandi sementara dibuat otomatis.</x-ui.field-description>
+              <x-ui.field-error :messages="$errors->get('email')" />
+            </x-ui.field>
+
+            <x-ui.field data-invalid="{{ $errors->has('nomor_wa') ? 'true' : 'false' }}">
+              <x-ui.field-label for="nomor_wa">Nomor WhatsApp</x-ui.field-label>
+              <x-ui.input
+                id="nomor_wa"
+                name="nomor_wa"
+                type="tel"
+                inputmode="numeric"
+                :value="old('nomor_wa')"
+                maxlength="15"
+                placeholder="Contoh: 081234567890"
+              />
+              <x-ui.field-description>Opsional. Hanya angka, 8–15 digit.</x-ui.field-description>
+              <x-ui.field-error :messages="$errors->get('nomor_wa')" />
+            </x-ui.field>
           </div>
         </x-ui.card-content>
       </x-ui.card>
@@ -108,8 +138,9 @@
 
         <x-ui.card-content class="space-y-3">
           <p class="text-xs leading-relaxed text-muted-foreground">
-            Data instruktur ini akan muncul sebagai pilihan pada form
-            <strong class="text-foreground">Jadwal & Kelas</strong> beserta bidang keahliannya.
+            Setelah disimpan, sistem membuat akun login instruktur dan menampilkan
+            <strong class="text-foreground">sandi sementara satu kali</strong>. Serahkan email dan sandi itu kepada instruktur;
+            saat login pertama di aplikasi, instruktur diminta mengganti sandi.
           </p>
 
           <div class="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
@@ -120,7 +151,7 @@
 
           <x-ui.button type="submit" size="lg" class="w-full bg-sikarir-lime font-bold text-sikarir-ink hover:bg-[#e5ff83]">
             <x-lucide-save />
-            Simpan Instruktur
+            Buat Akun Instruktur
           </x-ui.button>
 
           <x-ui.button href="{{ route('instruktur.index') }}" variant="outline" size="lg" class="w-full">
