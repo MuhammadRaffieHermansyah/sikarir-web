@@ -128,8 +128,8 @@
                       </span>
                       <div class="min-w-0">
                         <div class="font-bold text-foreground">{{ $namaInstruktur }}</div>
-                        @if (is_object($instruktur) && ! empty($instruktur->bidang_keahlian))
-                          <div class="text-[11px] text-muted-foreground">{{ $instruktur->bidang_keahlian }}</div>
+                        @if (is_object($instruktur) && $instruktur->bidangKeahlian->isNotEmpty())
+                          <div class="text-[11px] text-muted-foreground">{{ $instruktur->bidang_keahlian_label }}</div>
                         @endif
                       </div>
                     </div>

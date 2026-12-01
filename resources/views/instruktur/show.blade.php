@@ -55,7 +55,7 @@
         <div class="mt-2 flex items-center gap-4 text-xs text-primary-foreground/70">
           <span class="flex items-center gap-1.5">
             <x-lucide-graduation-cap class="size-3.5" />
-            {{ $instruktur->bidang_keahlian }}
+            {{ $instruktur->bidang_keahlian_label }}
           </span>
         </div>
       </div>
@@ -96,7 +96,7 @@
           </div>
           <div class="flex items-center justify-between gap-3">
             <span class="text-muted-foreground">Bidang Keahlian:</span>
-            <span class="font-bold text-foreground">{{ $instruktur->bidang_keahlian }}</span>
+            <span class="text-end font-bold text-foreground">{{ $instruktur->bidang_keahlian_label }}</span>
           </div>
           <div class="flex items-center justify-between gap-3">
             <span class="text-muted-foreground">Dibuat pada:</span>

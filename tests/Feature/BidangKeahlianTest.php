@@ -21,42 +21,43 @@ test('admin bisa menambah bidang keahlian dan menolak nama ganda', function () {
 });
 
 test('form tambah instruktur menampilkan dropdown bidang keahlian dari master', function () {
-    BidangKeahlian::factory()->create(['nama' => 'Tata Boga']);
+    $bidang = BidangKeahlian::factory()->create(['nama' => 'Tata Boga']);
 
     $this->actingAs($this->admin)
         ->get(route('instruktur.create'))
         ->assertOk()
-        ->assertSee('<option value="Tata Boga"', false);
+        ->assertSee('<option value="'.$bidang->id.'"', false)
+        ->assertSee('Tata Boga');
 });
 
 test('instruktur hanya bisa memakai bidang keahlian yang ada di master', function () {
-    BidangKeahlian::factory()->create(['nama' => 'Tata Boga']);
+    $bidang = BidangKeahlian::factory()->create(['nama' => 'Tata Boga']);
 
     $this->actingAs($this->admin)
-        ->post(route('instruktur.store'), ['nama' => 'Rudi Hartono', 'bidang_keahlian' => 'Bidang Asal-asalan'])
-        ->assertSessionHasErrors('bidang_keahlian');
+        ->post(route('instruktur.store'), ['nama' => 'Rudi Hartono', 'bidang_keahlian' => [999999]])
+        ->assertSessionHasErrors('bidang_keahlian.0');
 
     $this->actingAs($this->admin)
-        ->post(route('instruktur.store'), ['nama' => 'Rudi Hartono', 'email' => 'rudi@sikarir.test', 'bidang_keahlian' => 'Tata Boga'])
+        ->post(route('instruktur.store'), ['nama' => 'Rudi Hartono', 'email' => 'rudi@sikarir.test', 'bidang_keahlian' => [$bidang->id]])
         ->assertSessionDoesntHaveErrors();
 
-    expect(Instruktur::where('nama', 'Rudi Hartono')->value('bidang_keahlian'))->toBe('Tata Boga');
+    expect(Instruktur::where('nama', 'Rudi Hartono')->firstOrFail()->bidangKeahlian->pluck('nama')->all())->toBe(['Tata Boga']);
 });
 
 test('mengganti nama bidang keahlian ikut memperbarui instruktur', function () {
     $bidang = BidangKeahlian::factory()->create(['nama' => 'Busana']);
-    $instruktur = Instruktur::factory()->create(['bidang_keahlian' => 'Busana']);
+    $instruktur = Instruktur::factory()->denganBidang('Busana')->create();
 
     $this->actingAs($this->admin)
         ->put(route('bidang-keahlian.update', $bidang->id), ['nama' => 'Tata Busana'])
         ->assertRedirect(route('bidang-keahlian.index'));
 
-    expect($instruktur->fresh()->bidang_keahlian)->toBe('Tata Busana');
+    expect($instruktur->fresh()->bidang_keahlian_label)->toBe('Tata Busana');
 });
 
 test('bidang keahlian yang masih dipakai instruktur tidak bisa dihapus', function () {
     $bidang = BidangKeahlian::factory()->create(['nama' => 'Otomotif']);
-    Instruktur::factory()->create(['bidang_keahlian' => 'Otomotif']);
+    Instruktur::factory()->denganBidang('Otomotif')->create();
 
     $this->actingAs($this->admin)
         ->delete(route('bidang-keahlian.destroy', $bidang->id))
