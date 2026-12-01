@@ -72,9 +72,6 @@ class JadwalPelatihanController extends Controller
             'id_instruktur' => 'required|exists:instruktur,id',
             'id_ruangan_workshop' => 'required|exists:ruangan_workshop,id',
             'status' => 'required|in:tersedia,berlangsung,selesai',
-            'lokasi_latitude' => 'nullable|numeric|between:-90,90',
-            'lokasi_longitude' => 'nullable|numeric|between:-180,180',
-            'radius_meter' => 'nullable|integer|min:10|max:10000',
         ], [
             'id_pelatihan.required' => 'Program pelatihan wajib dipilih.',
             'tanggal_mulai.required' => 'Tanggal mulai pelatihan wajib diisi.',
@@ -93,16 +90,6 @@ class JadwalPelatihanController extends Controller
         ]);
 
         JadwalPelatihan::pastikanTidakBentrok($validated);
-
-        if (empty($validated['lokasi_latitude'])) {
-            $validated['lokasi_latitude'] = -8.1763;
-        }
-        if (empty($validated['lokasi_longitude'])) {
-            $validated['lokasi_longitude'] = 113.7007;
-        }
-        if (empty($validated['radius_meter'])) {
-            $validated['radius_meter'] = 100;
-        }
 
         JadwalPelatihan::create($validated);
 
@@ -139,9 +126,6 @@ class JadwalPelatihanController extends Controller
             'id_instruktur' => 'required|exists:instruktur,id',
             'id_ruangan_workshop' => 'required|exists:ruangan_workshop,id',
             'status' => 'required|in:tersedia,berlangsung,selesai',
-            'lokasi_latitude' => 'nullable|numeric|between:-90,90',
-            'lokasi_longitude' => 'nullable|numeric|between:-180,180',
-            'radius_meter' => 'nullable|integer|min:10|max:10000',
         ], [
             'id_pelatihan.required' => 'Program pelatihan wajib dipilih.',
             'tanggal_mulai.required' => 'Tanggal mulai pelatihan wajib diisi.',

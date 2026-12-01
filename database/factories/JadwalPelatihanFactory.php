@@ -26,9 +26,6 @@ class JadwalPelatihanFactory extends Factory
             'jam_selesai' => fake()->randomElement(['15:00:00', '16:00:00', '16:30:00']),
             'id_instruktur' => Instruktur::factory(),
             'id_ruangan_workshop' => RuanganWorkshop::factory(),
-            'lokasi_latitude' => -8.1763,
-            'lokasi_longitude' => 113.7007,
-            'radius_meter' => 100,
             'status' => fake()->randomElement(['tersedia', 'berlangsung', 'selesai']),
         ];
     }

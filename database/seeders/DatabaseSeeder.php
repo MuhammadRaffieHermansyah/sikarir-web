@@ -297,9 +297,6 @@ class DatabaseSeeder extends Seeder
             'jam_selesai' => '15:00:00',
             'id_instruktur' => $instrukturProgram[0],
             'id_ruangan_workshop' => $ruanganWorkshops->first()->id,
-            'lokasi_latitude' => -8.1763,
-            'lokasi_longitude' => 113.7007,
-            'radius_meter' => 100,
             'status' => 'berlangsung',
         ]);
         $jadwals->push($jadwalAktif);
@@ -313,9 +310,6 @@ class DatabaseSeeder extends Seeder
             'jam_selesai' => '16:00:00',
             'id_instruktur' => $instrukturProgram[1],
             'id_ruangan_workshop' => $ruanganWorkshops[1]->id ?? $ruanganWorkshops->first()->id,
-            'lokasi_latitude' => -8.1763,
-            'lokasi_longitude' => 113.7007,
-            'radius_meter' => 100,
             'status' => 'selesai',
         ]);
         $jadwals->push($jadwalSelesai);
@@ -347,9 +341,6 @@ class DatabaseSeeder extends Seeder
                     'jam_selesai' => '15:30:00',
                     'id_instruktur' => $instrukturProgram[$i],
                     'id_ruangan_workshop' => $idRuangan,
-                    'lokasi_latitude' => -8.1763,
-                    'lokasi_longitude' => 113.7007,
-                    'radius_meter' => 100,
                     'status' => 'tersedia',
                 ])
             );
@@ -416,9 +407,6 @@ class DatabaseSeeder extends Seeder
                     'tanggal' => $tanggalSesi->format('Y-m-d'),
                     'jam_mulai' => '08:00',
                     'jam_selesai' => '10:00',
-                    'lokasi_latitude' => -8.1763,
-                    'lokasi_longitude' => 113.7007,
-                    'radius_meter' => 100,
                     'absen_dibuka' => false,
                 ]
             );
