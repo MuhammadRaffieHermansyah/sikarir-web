@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 
-// Titik pusat jadwal pada factory/test: -8.1763, 113.7007 (radius 100 m).
+// Titik presensi default config(blk.presensi): -8.1763, 113.7007 (radius 100 m).
 const PUSAT_LAT = -8.1763;
 const PUSAT_LNG = 113.7007;
 
@@ -24,9 +24,6 @@ beforeEach(function () {
     $this->jadwal = JadwalPelatihan::factory()->create([
         'tanggal_mulai' => '2026-11-01',
         'tanggal_selesai' => '2026-12-31',
-        'lokasi_latitude' => PUSAT_LAT,
-        'lokasi_longitude' => PUSAT_LNG,
-        'radius_meter' => 100,
         'status' => 'berlangsung',
     ]);
     KelasPelatihan::factory()->create([
