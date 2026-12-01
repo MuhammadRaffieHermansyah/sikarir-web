@@ -154,6 +154,6 @@ class DaftarPelatihanController extends Controller
 
     protected function relations(): array
     {
-        return ['admin', 'instruktur', 'durasi'];
+        return ['admin', 'jadwalTerbaru.instruktur', 'durasi'];
     }
 }
