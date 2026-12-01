@@ -39,15 +39,17 @@ class DurasiPelatihanController extends Controller
     {
         $validated = $request->validate([
             'hari' => [
-                'required', 'integer', 'min:1', 'max:366',
+                'required', 'integer', 'min:1', 'max:265',
                 Rule::unique('durasi_pelatihan')->where(fn ($query) => $query->where('jam', $request->jam)),
             ],
-            'jam' => 'required|integer|min:1|max:8760',
+            'jam' => 'required|integer|min:1|max:2120',
         ], [
             'hari.required' => 'Jumlah hari wajib diisi.',
+            'hari.max'      => 'Jumlah hari maksimal 265.',
             'hari.min'      => 'Jumlah hari minimal 1.',
             'hari.unique'   => 'Durasi ' . $request->hari . ' Hari / ' . $request->jam . ' Jam sudah tersedia.',
             'jam.required'  => 'Jumlah jam wajib diisi.',
+            'jam.max'       => 'Jumlah jam maksimal 2120.',
             'jam.min'       => 'Jumlah jam minimal 1.',
         ]);
 
@@ -73,17 +75,19 @@ class DurasiPelatihanController extends Controller
 
         $validated = $request->validate([
             'hari' => [
-                'required', 'integer', 'min:1', 'max:366',
-                Rule::unique('durasi_pelatihan')
+                'required', 'integer', 'min:1', 'max:265',
+               Rule::unique('durasi_pelatihan')
                     ->where(fn ($query) => $query->where('jam', $request->jam))
-                    ->ignore($durasi->id_durasi),
+                    ->ignore($durasi->id_durasi, 'id_durasi'),
             ],
-            'jam' => 'required|integer|min:1|max:8760',
+            'jam' => 'required|integer|min:1|max:2120',
         ], [
             'hari.required' => 'Jumlah hari wajib diisi.',
+            'hari.max'      => 'Jumlah hari maksimal 265.',
             'hari.min'      => 'Jumlah hari minimal 1.',
             'hari.unique'   => 'Durasi ' . $request->hari . ' Hari / ' . $request->jam . ' Jam sudah tersedia.',
             'jam.required'  => 'Jumlah jam wajib diisi.',
+            'jam.max'       => 'Jumlah jam maksimal 2120.',
             'jam.min'       => 'Jumlah jam minimal 1.',
         ]);
 

@@ -84,7 +84,7 @@
                   type="number"
                   :value="old('hari', $durasi->hari)"
                   min="1"
-                  max="366"
+                  max="265"
                   class="pr-16"
                   required
                 />
@@ -104,7 +104,7 @@
                   type="number"
                   :value="old('jam', $durasi->jam)"
                   min="1"
-                  max="8760"
+                  max="2120"
                   class="pr-16"
                   required
                 />
@@ -112,6 +112,8 @@
                   Jam
                 </span>
               </div>
+                           <x-ui.field-description>Total jam pelajaran (JP) kurikulum. Otomatis 8 jam per hari.</x-ui.field-description>
+              <p id="jam-info" class="hidden text-xs font-medium text-primary"></p>
               <x-ui.field-error :messages="$errors->get('jam')" />
             </x-ui.field>
           </div>
@@ -156,4 +158,51 @@
       </x-ui.card>
     </div>
   </form>
+
+  </form>
+
+     <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const JAM_PER_HARI = 8;
+      const MAX_HARI = 265;
+      const hari = document.getElementById('hari');
+      const jam = document.getElementById('jam');
+      const info = document.getElementById('jam-info');
+
+      // Auto-fill aktif hanya jika data awal memang mengikuti aturan 8 jam/hari
+      let jamManual = parseInt(jam.value, 10) !== parseInt(hari.value, 10) * JAM_PER_HARI;
+
+      function tampilInfo(h) {
+        if (h > 0) {
+          info.textContent = 'Jam terisi otomatis: ' + h + ' hari × ' + JAM_PER_HARI + ' jam = ' + (h * JAM_PER_HARI) + ' jam. Kamu masih bisa mengubahnya manual.';
+          info.classList.remove('hidden');
+        } else {
+          info.classList.add('hidden');
+        }
+      }
+
+      // Blok karakter non-angka yang masih diizinkan input type=number
+      hari.addEventListener('keydown', function (e) {
+        if (['e', 'E', '+', '-', '.', ','].includes(e.key)) e.preventDefault();
+      });
+
+      hari.addEventListener('input', function () {
+        // Hanya angka, maksimal 3 digit, dan tertahan di 265
+        hari.value = hari.value.replace(/\D/g, '').slice(0, 3);
+        if (parseInt(hari.value, 10) > MAX_HARI) hari.value = String(MAX_HARI);
+
+        if (jamManual) return;
+        const h = parseInt(hari.value, 10);
+        jam.value = h > 0 ? h * JAM_PER_HARI : '';
+        tampilInfo(h);
+      });
+
+      jam.addEventListener('input', function () {
+        const h = parseInt(hari.value, 10) || 0;
+        jamManual = parseInt(jam.value, 10) !== h * JAM_PER_HARI;
+        if (jamManual) info.classList.add('hidden');
+        else tampilInfo(h);
+      });
+    });
+  </script>
 @endsection

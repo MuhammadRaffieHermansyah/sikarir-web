@@ -16,10 +16,10 @@ class StoreDurasiPelatihanRequest extends FormRequest
     {
         return [
             'hari' => [
-                'required', 'integer', 'min:1', 'max:366',
+                'required', 'integer', 'min:1', 'max:265',
                 Rule::unique('durasi_pelatihan')->where(fn ($query) => $query->where('jam', $this->jam)),
             ],
-            'jam' => 'required|integer|min:1|max:8760',
+            'jam' => 'required|integer|min:1|max:2120',
         ];
     }
 
