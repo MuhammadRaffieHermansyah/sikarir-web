@@ -35,7 +35,7 @@
         </div>
 
         <div class="relative z-10 border-t border-white/10 pt-6 text-center">
-            <p class="text-[11px] font-medium text-primary-foreground/55">Balai Latihan Kerja â€¢ Kementerian Ketenagakerjaan</p>
+            <p class="text-[11px] font-medium text-primary-foreground/55">Balai Latihan Kerja • Kementerian Ketenagakerjaan</p>
         </div>
     </div>
 
