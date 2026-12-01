@@ -6,6 +6,7 @@ use App\Models\DaftarLowongan;
 use App\Models\DaftarPelatihan;
 use App\Models\Instruktur;
 use App\Models\JadwalPelatihan;
+use App\Models\KelasPelatihan;
 use App\Models\LamaranLowongan;
 use App\Models\Mitra;
 use App\Models\Peserta;
@@ -43,9 +44,14 @@ class DashboardController extends Controller
                     'lamaran_masuk' => LamaranLowongan::count(),
                     'lamaran_minggu_ini' => LamaranLowongan::where('created_at', '>=', now()->subDays(7))->count(),
                 ];
+
+                $perluTindakan = $this->perluTindakan();
             }
 
-            return view('dashboard', compact('stats'));
+            return view('dashboard', [
+                'stats' => $stats,
+                'perluTindakan' => $perluTindakan ?? [],
+            ]);
         }
 
         $mitra = $user->load('mitra')->mitra;
@@ -85,5 +91,128 @@ class DashboardController extends Controller
             'isVerified' => true,
             'kolomKosong' => $mitra->kolomProfilKosong(),
         ]);
+    }
+
+    /**
+     * Hal yang menunggu tindakan admin, dikelompokkan per titik alur.
+     * Tiap kelompok berisi jumlah total dan paling banyak lima baris.
+     *
+     * @return list<array{kunci: string, judul: string, deskripsi: string, ikon: string, total: int, semua_url: ?string, baris: list<array{label: string, keterangan: string, url: string, aksi: string}>}>
+     */
+    private function perluTindakan(): array
+    {
+        $hariIni = today()->toDateString();
+        $namaJadwal = fn (?JadwalPelatihan $jadwal): string => $jadwal?->pelatihan?->nama_pelatihan ?? 'Program tanpa nama';
+        $relasiKelas = ['peserta:id_peserta,nama', 'jadwal.pelatihan:id_pelatihan,nama_pelatihan'];
+
+        $kelompok = [
+            [
+                'kunci' => 'mitra',
+                'judul' => 'Mitra menunggu verifikasi',
+                'deskripsi' => 'Mitra belum bisa memasang lowongan sebelum diverifikasi.',
+                'ikon' => 'building-2',
+                'query' => Mitra::denganStatus(Mitra::STATUS_PENDING)->oldest('created_at'),
+                'semua_url' => route('mitras.index', ['verifikasi' => 'menunggu']),
+                'baris' => fn (Mitra $mitra): array => [
+                    'label' => $mitra->nama_perusahaan ?: 'Perusahaan tanpa nama',
+                    'keterangan' => 'Mendaftar '.$mitra->created_at?->translatedFormat('d M Y'),
+                    'url' => route('mitras.show', $mitra),
+                    'aksi' => 'Tinjau',
+                ],
+            ],
+            [
+                'kunci' => 'status_jadwal',
+                'judul' => 'Status jadwal perlu diperbarui',
+                'deskripsi' => 'Tanggal jadwal sudah lewat, tetapi statusnya belum diubah.',
+                'ikon' => 'calendar',
+                'query' => JadwalPelatihan::query()
+                    ->with('pelatihan:id_pelatihan,nama_pelatihan')
+                    ->where(fn ($query) => $query
+                        ->where(fn ($mulai) => $mulai->where('status', 'tersedia')->whereDate('tanggal_mulai', '<=', $hariIni))
+                        ->orWhere(fn ($selesai) => $selesai->where('status', '!=', 'selesai')->whereDate('tanggal_selesai', '<', $hariIni)))
+                    ->orderBy('tanggal_mulai'),
+                'semua_url' => null,
+                'baris' => fn (JadwalPelatihan $jadwal): array => [
+                    'label' => $namaJadwal($jadwal),
+                    'keterangan' => ($jadwal->tanggal_selesai->lt(today())
+                        ? 'Berakhir '.$jadwal->tanggal_selesai->translatedFormat('d M Y')
+                        : 'Mulai '.$jadwal->tanggal_mulai->translatedFormat('d M Y')).', status masih '.$jadwal->status,
+                    'url' => route('jadwal-pelatihan.edit', $jadwal),
+                    'aksi' => 'Ubah status',
+                ],
+            ],
+            [
+                'kunci' => 'kelulusan',
+                'judul' => 'Kelulusan belum ditetapkan',
+                'deskripsi' => 'Pelatihan sudah berakhir, status peserta masih terdaftar atau aktif.',
+                'ikon' => 'graduation-cap',
+                'query' => KelasPelatihan::query()
+                    ->with($relasiKelas)
+                    ->whereIn('status', KelasPelatihan::STATUS_BERJALAN)
+                    ->whereHas('jadwal', fn ($jadwal) => $jadwal->whereDate('tanggal_selesai', '<', $hariIni))
+                    ->oldest('id_kelas'),
+                'semua_url' => null,
+                'baris' => fn (KelasPelatihan $kelas): array => [
+                    'label' => $kelas->peserta?->nama ?? 'Peserta',
+                    'keterangan' => $namaJadwal($kelas->jadwal).', berakhir '.$kelas->jadwal?->tanggal_selesai?->translatedFormat('d M Y'),
+                    'url' => route('kelas-pelatihan.edit', $kelas),
+                    'aksi' => 'Tetapkan',
+                ],
+            ],
+            [
+                'kunci' => 'sertifikat',
+                'judul' => 'Lulus, sertifikat belum terbit',
+                'deskripsi' => 'Peserta sudah lulus dan menunggu sertifikat untuk diunduh di aplikasi.',
+                'ikon' => 'award',
+                'query' => KelasPelatihan::query()
+                    ->with($relasiKelas)
+                    ->where('status', 'lulus')
+                    ->whereNotExists(fn ($sertifikat) => $sertifikat->selectRaw('1')
+                        ->from((new Sertifikat)->getTable())
+                        ->whereColumn('id_peserta', 'kelas_pelatihan.id_peserta')
+                        ->whereColumn('id_jadwal', 'kelas_pelatihan.id_jadwal'))
+                    ->oldest('id_kelas'),
+                'semua_url' => null,
+                'baris' => fn (KelasPelatihan $kelas): array => [
+                    'label' => $kelas->peserta?->nama ?? 'Peserta',
+                    'keterangan' => $namaJadwal($kelas->jadwal),
+                    'url' => route('sertifikat.create', ['id_peserta' => $kelas->id_peserta, 'id_jadwal' => $kelas->id_jadwal]),
+                    'aksi' => 'Terbitkan',
+                ],
+            ],
+            [
+                'kunci' => 'jadwal_kosong',
+                'judul' => 'Jadwal segera mulai tanpa peserta',
+                'deskripsi' => 'Mulai dalam 7 hari, tetapi belum ada peserta yang terdaftar.',
+                'ikon' => 'users',
+                'query' => JadwalPelatihan::query()
+                    ->with('pelatihan:id_pelatihan,nama_pelatihan')
+                    ->where('status', '!=', 'selesai')
+                    ->whereBetween('tanggal_mulai', [$hariIni, today()->addDays(7)->toDateString()])
+                    ->doesntHave('kelas')
+                    ->orderBy('tanggal_mulai'),
+                'semua_url' => null,
+                'baris' => fn (JadwalPelatihan $jadwal): array => [
+                    'label' => $namaJadwal($jadwal),
+                    'keterangan' => 'Mulai '.$jadwal->tanggal_mulai->translatedFormat('d M Y'),
+                    'url' => route('jadwal-pelatihan.show', $jadwal),
+                    'aksi' => 'Lihat',
+                ],
+            ],
+        ];
+
+        return array_map(function (array $grup): array {
+            $total = (clone $grup['query'])->count();
+
+            return [
+                'kunci' => $grup['kunci'],
+                'judul' => $grup['judul'],
+                'deskripsi' => $grup['deskripsi'],
+                'ikon' => $grup['ikon'],
+                'total' => $total,
+                'semua_url' => $grup['semua_url'],
+                'baris' => $total === 0 ? [] : $grup['query']->take(5)->get()->map($grup['baris'])->all(),
+            ];
+        }, $kelompok);
     }
 }
