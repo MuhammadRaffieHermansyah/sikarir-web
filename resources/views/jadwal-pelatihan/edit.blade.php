@@ -186,7 +186,7 @@
             </x-ui.field>
 
             <x-ui.field data-invalid="{{ $errors->has('id_ruangan_workshop') ? 'true' : 'false' }}">
-              <x-ui.field-label for="id_ruangan_workshop">Ruangan Workshop</x-ui.field-label>
+              <x-ui.field-label for="id_ruangan_workshop">Ruangan Workshop <span class="text-destructive">*</span></x-ui.field-label>
               <x-ui.select name="id_ruangan_workshop" id="id_ruangan_workshop" native class="w-full">
                 <option value="">-- Pilih Ruangan Workshop --</option>
                 @foreach ($ruanganWorkshops as $ruangan)
