@@ -18,10 +18,9 @@ test('peserta tidak bisa membuat, mengubah, atau menghapus absensi', function ()
     $absen = Absen::factory()->create(['id_peserta' => $this->peserta->id_peserta]);
     $this->actingAs($this->peserta->user);
 
-    $this->get(route('absen.create'))->assertRedirect(route('login'));
-    $this->post(route('absen.store'), [])->assertRedirect(route('login'));
-    $this->get(route('absen.edit', $absen->id_absen))->assertRedirect(route('login'));
-    $this->delete(route('absen.destroy', $absen->id_absen))->assertRedirect(route('login'));
+    $this->get('/absen/create')->assertNotFound();
+    $this->post('/absen', [])->assertNotFound();
+    $this->delete("/absen/{$absen->id_absen}")->assertNotFound();
     $this->get(route('absen.rekap'))->assertRedirect(route('login'));
 
     expect(Absen::find($absen->id_absen))->not->toBeNull();
@@ -45,7 +44,7 @@ test('peserta melihat presensi dan sertifikatnya lewat aplikasi, bukan web', fun
     Absen::factory()->create(['id_peserta' => $this->peserta->id_peserta]);
     Sertifikat::factory()->create(['id_peserta' => $this->peserta->id_peserta]);
 
-    foreach ([route('absen.index'), route('sertifikat.index'), route('pelatihan.index')] as $url) {
+    foreach ([route('absen.rekap'), route('sertifikat.index'), route('pelatihan.index')] as $url) {
         $this->actingAs($this->peserta->user)->get($url)->assertRedirect(route('login'));
         $this->assertGuest();
     }

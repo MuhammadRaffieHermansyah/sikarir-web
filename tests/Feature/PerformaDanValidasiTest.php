@@ -1,12 +1,9 @@
 <?php
 
-use App\Models\Absen;
 use App\Models\DaftarLowongan;
 use App\Models\DaftarPelatihan;
 use App\Models\JadwalPelatihan;
-use App\Models\KelasPelatihan;
 use App\Models\Mitra;
-use App\Models\Peserta;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -93,26 +90,6 @@ test('mitra tidak bisa melihat detail lowongan milik mitra lain', function () {
     $lowonganLain = DaftarLowongan::factory()->create(['status' => 'draft']);
 
     $this->actingAs($userA)->get(route('lowongan.show', $lowonganLain->id_lowongan))->assertForbidden();
-});
-
-test('presensi ditolak bila peserta belum terdaftar di kelas atau tanggal di luar periode', function () {
-    $peserta = Peserta::factory()->create();
-    $jadwal = JadwalPelatihan::factory()->create(['tanggal_mulai' => '2026-11-01', 'tanggal_selesai' => '2026-11-10']);
-    $payload = [
-        'id_peserta' => $peserta->id_peserta,
-        'id_jadwal' => $jadwal->id_jadwal,
-        'tanggal' => '2026-11-03',
-        'status_kehadiran' => 'hadir',
-    ];
-
-    $this->actingAs($this->admin)->post(route('absen.store'), $payload)->assertSessionHasErrors('id_peserta');
-
-    KelasPelatihan::factory()->create(['id_peserta' => $peserta->id_peserta, 'id_jadwal' => $jadwal->id_jadwal]);
-
-    $this->post(route('absen.store'), ['tanggal' => '2027-11-03'] + $payload)->assertSessionHasErrors('tanggal');
-    $this->post(route('absen.store'), $payload)->assertSessionHasNoErrors();
-
-    expect(Absen::where('id_peserta', $peserta->id_peserta)->count())->toBe(1);
 });
 
 test('jam selesai jadwal harus setelah jam mulai', function () {

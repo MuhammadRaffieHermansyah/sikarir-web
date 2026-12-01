@@ -211,7 +211,7 @@
       <tr>
         <td style="width: 25%;"><strong>Program Pelatihan</strong></td>
         <td style="width: 2%;">:</td>
-        <td style="width: 40%;">{{ $selectedJadwal->pelatihan->nama_pelatihan ?? 'Seluruh Program Pelatihan' }}</td>
+        <td style="width: 40%;">{{ $selectedJadwal->pelatihan->nama_pelatihan ?? $selectedPelatihan->nama_pelatihan ?? 'Seluruh Program Pelatihan' }}</td>
         <td style="width: 15%;"><strong>Ruangan</strong></td>
         <td style="width: 2%;">:</td>
         <td style="width: 16%;">{{ $selectedJadwal->ruanganWorkshop->nama_ruangan ?? ($selectedJadwal->tempat ?? 'Lab Komputer') }}</td>
@@ -223,6 +223,14 @@
         <td><strong>Tanggal Cetak</strong></td>
         <td>:</td>
         <td>{{ date('d F Y') }}</td>
+      </tr>
+      <tr>
+        <td><strong>Angkatan</strong></td>
+        <td>:</td>
+        <td>{{ $selectedJadwal->angkatan->nama ?? $selectedAngkatan->nama ?? 'Seluruh Angkatan' }}</td>
+        <td></td>
+        <td></td>
+        <td></td>
       </tr>
     </table>
 

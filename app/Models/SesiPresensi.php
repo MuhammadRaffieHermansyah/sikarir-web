@@ -123,7 +123,7 @@ class SesiPresensi extends Model
      * Sesi dianggap tercatat bila ada presensi dengan id_sesi tersebut, atau presensi
      * (izin/sakit/catatan admin) pada jadwal dan tanggal yang sama.
      *
-     * @param  array{id_peserta?: ?int, id_jadwal?: ?int, tanggal_mulai?: ?string, tanggal_selesai?: ?string}  $filter
+     * @param  array{id_peserta?: ?int, id_jadwal?: ?int, id_jadwals?: ?list<int>, tanggal_mulai?: ?string, tanggal_selesai?: ?string}  $filter
      * @return Collection<int, Collection<int, int>> id_peserta => (id_jadwal => jumlah alpha)
      */
     public static function alphaTanpaCatatan(array $filter = []): Collection
@@ -131,6 +131,7 @@ class SesiPresensi extends Model
         $sesi = static::query()
             ->sudahSelesai()
             ->when($filter['id_jadwal'] ?? null, fn (Builder $q, $v) => $q->where('id_jadwal', $v))
+            ->when(isset($filter['id_jadwals']), fn (Builder $q) => $q->whereIn('id_jadwal', $filter['id_jadwals']))
             ->when($filter['tanggal_mulai'] ?? null, fn (Builder $q, $v) => $q->whereDate('tanggal', '>=', $v))
             ->when($filter['tanggal_selesai'] ?? null, fn (Builder $q, $v) => $q->whereDate('tanggal', '<=', $v))
             ->get(['id_sesi', 'id_jadwal', 'tanggal'])

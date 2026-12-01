@@ -81,7 +81,7 @@
               <option value="">-- Pilih Batch Jadwal Aktif --</option>
               @foreach ($jadwals as $jadwal)
                 <option value="{{ $jadwal->id_jadwal }}" @selected(old('id_jadwal') == $jadwal->id_jadwal)>
-                  {{ $jadwal->pelatihan->nama_pelatihan ?? 'Pelatihan' }} - [Batch: #JDW-{{ str_pad((string) $jadwal->id_jadwal, 3, '0', STR_PAD_LEFT) }}] ({{ $jadwal->tanggal_mulai ? $jadwal->tanggal_mulai->format('d/m/Y') : '' }} s/d {{ $jadwal->tanggal_selesai ? $jadwal->tanggal_selesai->format('d/m/Y') : '' }})
+                  {{ $jadwal->pelatihan->nama_pelatihan ?? 'Pelatihan' }} · {{ $jadwal->angkatan->nama ?? 'Tanpa angkatan' }} - [Batch: #JDW-{{ str_pad((string) $jadwal->id_jadwal, 3, '0', STR_PAD_LEFT) }}] ({{ $jadwal->tanggal_mulai ? $jadwal->tanggal_mulai->format('d/m/Y') : '' }} s/d {{ $jadwal->tanggal_selesai ? $jadwal->tanggal_selesai->format('d/m/Y') : '' }})
                 </option>
               @endforeach
             </x-ui.select>

@@ -115,6 +115,11 @@
             </div>
 
             <div>
+              <span class="mb-1 block font-medium text-muted-foreground">Angkatan</span>
+              <span class="text-sm font-bold text-foreground">{{ $kelas->jadwal->angkatan->nama ?? '-' }}</span>
+            </div>
+
+            <div>
               <span class="mb-1 block font-medium text-muted-foreground">Durasi Jam Pelatihan</span>
               <span class="font-semibold text-foreground">{{ $kelas->jadwal->pelatihan->durasi_label ?? '-' }}</span>
             </div>
