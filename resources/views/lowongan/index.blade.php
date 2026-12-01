@@ -11,7 +11,7 @@
       <x-ui.breadcrumb>
         <x-ui.breadcrumb-list>
           <x-ui.breadcrumb-item>
-            <x-ui.breadcrumb-link href="{{ route('admin-blk.index') }}">Beranda</x-ui.breadcrumb-link>
+            <x-ui.breadcrumb-link href="{{ route('dashboard') }}">Beranda</x-ui.breadcrumb-link>
           </x-ui.breadcrumb-item>
           <x-ui.breadcrumb-separator />
           <x-ui.breadcrumb-item>
@@ -90,6 +90,9 @@
                   @if ($lowongan->gambar_url)
                     <img src="{{ $lowongan->gambar_thumb_url }}" alt="{{ $lowongan->judul_lowongan }}"
                       class="size-9 shrink-0 rounded-lg object-cover" loading="lazy">
+                  @elseif ($lowongan->mitra?->logo_url)
+                    <img src="{{ $lowongan->mitra->logo_url }}" alt="Logo {{ $lowongan->mitra->nama_perusahaan }}"
+                      class="size-9 shrink-0 rounded-lg border border-border bg-white object-contain p-0.5" loading="lazy">
                   @else
                     <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-xs font-black text-foreground">
                       {{ strtoupper(substr($lowongan->mitra->nama_perusahaan ?? 'M', 0, 2)) }}

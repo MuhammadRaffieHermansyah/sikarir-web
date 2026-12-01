@@ -6,4 +6,15 @@ return [
     'wa' => '6281259064446',
     'wa_label' => '0812-5906-4446',
     'email' => 'uptblkjember1980@gmail.com',
+
+    /*
+    | Titik presensi hadir bila sesi presensi tidak menetapkan koordinat sendiri.
+    | Ganti lewat .env (BLK_LATITUDE, BLK_LONGITUDE, BLK_RADIUS_METER) bila lokasi
+    | pelatihan atau demo berbeda.
+    */
+    'presensi' => [
+        'latitude' => (float) env('BLK_LATITUDE', -8.1763),
+        'longitude' => (float) env('BLK_LONGITUDE', 113.7007),
+        'radius_meter' => (int) env('BLK_RADIUS_METER', 100),
+    ],
 ];

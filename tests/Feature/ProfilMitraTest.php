@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\DaftarLowongan;
 use App\Models\Mitra;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -161,4 +162,84 @@ test('banner lengkapi profil disembunyikan bila mitra belum terverifikasi', func
         ->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee('banner-lengkapi-profil', false);
+});
+
+test('nomor telepon mitra dinormalisasi dari tanda hubung dan +62', function () {
+    $mitra = mitraBaru(true);
+
+    $this->actingAs($mitra->user)
+        ->patch(route('profile.mitra.update'), dataPerusahaanLengkap([
+            'no_telp' => '+62 812-3456-7890',
+        ]))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
+
+    expect($mitra->fresh()->no_telp)->toBe('081234567890');
+});
+
+test('mitra dapat menghapus logo perusahaan', function () {
+    Storage::fake('public');
+    $mitra = mitraBaru(true);
+    Storage::disk('public')->put('logos/mitras/old-logo.webp', 'dummy');
+    $mitra->update(['logo_perusahaan' => 'logos/mitras/old-logo.webp']);
+
+    $this->actingAs($mitra->user)
+        ->patch(route('profile.mitra.update'), dataPerusahaanLengkap([
+            'hapus_logo' => '1',
+        ]))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
+
+    expect($mitra->fresh()->logo_perusahaan)->toBeNull();
+    Storage::disk('public')->assertMissing('logos/mitras/old-logo.webp');
+});
+
+test('menghapus akun mitra menutup semua lowongan aktif miliknya', function () {
+    $mitra = mitraBaru(true);
+    $lowonganAktif = DaftarLowongan::factory()->create([
+        'id_mitra' => $mitra->id_mitra,
+        'status' => 'aktif',
+    ]);
+    $lowonganDraft = DaftarLowongan::factory()->create([
+        'id_mitra' => $mitra->id_mitra,
+        'status' => 'draft',
+    ]);
+
+    $this->actingAs($mitra->user)
+        ->delete(route('profile.destroy'), [
+            'password' => 'password',
+        ])
+        ->assertRedirect('/');
+
+    expect($lowonganAktif->fresh()->status)->toBe('ditutup')
+        ->and($lowonganDraft->fresh()->status)->toBe('ditutup');
+});
+
+test('logo mitra tampil di navbar, profil, dan halaman lowongan', function () {
+    $mitra = Mitra::factory()->create([
+        'is_verified' => true,
+        'logo_perusahaan' => 'logos/mitras/company-logo.webp',
+    ]);
+    $lowongan = DaftarLowongan::factory()->create([
+        'id_mitra' => $mitra->id_mitra,
+        'status' => 'aktif',
+        'gambar' => null,
+    ]);
+    $logoUrl = $mitra->logo_url;
+
+    foreach ([
+        route('dashboard'),
+        route('profile.edit'),
+        route('lowongan.index'),
+        route('lowongan.create'),
+        route('lowongan.show', $lowongan->id_lowongan),
+        route('lowongan.edit', $lowongan->id_lowongan),
+        route('lowongan.katalog'),
+        route('lowongan.detail', $lowongan->id_lowongan),
+    ] as $url) {
+        $this->actingAs($mitra->user)
+            ->get($url)
+            ->assertOk()
+            ->assertSee($logoUrl, false);
+    }
 });

@@ -3,7 +3,6 @@
 use App\Models\Absen;
 use App\Models\DaftarLowongan;
 use App\Models\DaftarPelatihan;
-use App\Models\Instruktur;
 use App\Models\JadwalPelatihan;
 use App\Models\KelasPelatihan;
 use App\Models\Mitra;
@@ -30,10 +29,8 @@ function jumlahQuery(Closure $aksi): int
 
 test('upload gambar pelatihan diperkecil ke webp dan dibuatkan thumbnail', function () {
     Storage::fake('public');
-    $instruktur = Instruktur::factory()->create();
 
     $this->actingAs($this->admin)->post(route('pelatihan.store'), [
-        'id_instruktur' => $instruktur->id,
         'nama_pelatihan' => 'Teknik Las Dasar',
         'kuota' => 10,
         'gambar' => UploadedFile::fake()->image('besar.jpg', 3000, 2000),

@@ -129,7 +129,7 @@
                 </div>
               </div>
               <p id="hint-tgl-selesai" class="mt-1 hidden text-xs text-muted-foreground">
-                Dihitung otomatis â€” melewati Sabtu, Minggu &amp; libur nasional
+                Dihitung otomatis — melewati Sabtu, Minggu &amp; libur nasional
               </p>
               <x-ui.field-error :messages="$errors->get('tanggal_selesai')" />
             </x-ui.field>
@@ -174,7 +174,7 @@
                 <option value="">-- Pilih Instruktur --</option>
                 @foreach ($instrukturs ?? [] as $instruktur)
                   <option value="{{ $instruktur->id }}" @selected(old('id_instruktur', $jadwal->id_instruktur) == $instruktur->id)>
-                    {{ $instruktur->nama }} ({{ $instruktur->bidang_keahlian }})
+                    {{ $instruktur->nama }} ({{ $instruktur->bidang_keahlian_label }})
                   </option>
                 @endforeach
               </x-ui.select>
@@ -416,7 +416,7 @@
           jumlahJamTotal  = jam;
           var jph = (jam / hari % 1 === 0) ? (jam / hari) : (jam / hari).toFixed(1);
           infoDurasiText.textContent = 'Durasi: ' + hari + ' Hari Kerja / ' + jam +
-            ' Total Jam (' + jph + ' jam/hari) â€” Tanggal & jam selesai akan dihitung ulang.';
+            ' Total Jam (' + jph + ' jam/hari) — Tanggal & jam selesai akan dihitung ulang.';
           infoDurasi.classList.remove('hidden');
           infoDurasi.classList.add('flex');
           hitungJamSelesai(hari, jam);
@@ -473,7 +473,7 @@
 
         if (kosong.length) {
           warnDataLibur.textContent = 'Data libur nasional tahun ' + kosong.join(', ') +
-            ' belum tersedia. Tanggal selesai hanya melewati Sabtu & Minggu â€” periksa manual.';
+            ' belum tersedia. Tanggal selesai hanya melewati Sabtu & Minggu — periksa manual.';
           warnDataLibur.classList.remove('hidden');
         } else {
           warnDataLibur.classList.add('hidden');

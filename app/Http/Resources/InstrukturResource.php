@@ -12,7 +12,7 @@ class InstrukturResource extends JsonResource
         return [
             'id' => $this->id,
             'nama' => $this->nama,
-            'bidang_keahlian' => $this->bidang_keahlian,
+            'bidang_keahlian' => $this->whenLoaded('bidangKeahlian', fn () => $this->bidangKeahlian->pluck('nama')->all()),
             'jadwal' => $this->whenLoaded('jadwal'),
         ];
     }

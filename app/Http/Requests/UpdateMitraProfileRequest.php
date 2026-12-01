@@ -22,6 +22,20 @@ class UpdateMitraProfileRequest extends FormRequest
         return $user?->role === 'mitra' && (bool) $user->mitra?->is_verified;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('no_telp')) {
+            return;
+        }
+
+        $telp = preg_replace('/[\s\-()]/', '', (string) $this->input('no_telp'));
+        if (str_starts_with($telp, '+62')) {
+            $telp = '0'.substr($telp, 3);
+        }
+
+        $this->merge(['no_telp' => $telp]);
+    }
+
     /**
      * Semua kolom boleh kosong agar mitra bisa melengkapi data bertahap;
      * kolom yang masih kosong diingatkan lewat banner di dashboard.
@@ -30,14 +44,14 @@ class UpdateMitraProfileRequest extends FormRequest
      */
     public function rules(): array
     {
-        $idMitra = $this->user()->mitra->id_mitra;
+        $idMitra = $this->user()?->mitra?->id_mitra;
         $teksUmum = 'regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u';
         $teksWilayah = 'regex:/^[\pL\s.,\x27\-]+$/u';
 
         return [
-            'nama_perusahaan' => ['required', 'string', 'max:255', $teksUmum, Rule::unique('mitras', 'nama_perusahaan')->ignore($idMitra, 'id_mitra')],
+            'nama_perusahaan' => ['required', 'string', 'max:150', $teksUmum, Rule::unique('mitras', 'nama_perusahaan')->ignore($idMitra, 'id_mitra')],
             'jenis_mitra' => ['nullable', 'string', Rule::in(self::JENIS_MITRA)],
-            'bidang_usaha' => ['nullable', 'string', 'max:255', $teksUmum],
+            'bidang_usaha' => ['nullable', 'string', 'max:150', $teksUmum],
             'jabatan_pic' => ['nullable', 'string', 'max:100', $teksUmum],
             'no_telp' => ['nullable', 'string', 'min:10', 'max:13', 'regex:/^[0-9]+$/'],
             'no_izin' => ['nullable', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s\/.\-]+$/', Rule::unique('mitras', 'no_izin')->ignore($idMitra, 'id_mitra')],

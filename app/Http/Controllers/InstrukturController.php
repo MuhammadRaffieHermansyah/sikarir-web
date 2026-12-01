@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -21,13 +22,13 @@ class InstrukturController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Instruktur::with('user:id,email')->withCount('jadwal');
+        $query = Instruktur::with(['user:id,email', 'bidangKeahlian:id,nama'])->withCount('jadwal');
 
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
-                    ->orWhere('bidang_keahlian', 'like', "%{$search}%")
+                    ->orWhereHas('bidangKeahlian', fn ($bidang) => $bidang->where('nama', 'like', "%{$search}%"))
                     ->orWhereHas('user', fn ($user) => $user->where('email', 'like', "%{$search}%"));
             });
         }
@@ -36,7 +37,9 @@ class InstrukturController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('instruktur.index', compact('instrukturs'));
+        $jumlahBidangTerpakai = BidangKeahlian::has('instruktur')->count();
+
+        return view('instruktur.index', compact('instrukturs', 'jumlahBidangTerpakai'));
     }
 
     public function create(): View
@@ -56,16 +59,20 @@ class InstrukturController extends Controller
             ],
             $this->pesanValidasi(),
         );
+        $this->pastikanBidangTidakGanda($validated['bidang_keahlian']);
 
         $sandiSementara = Hash::make('password');
 
         $instruktur = DB::transaction(function () use ($validated, $sandiSementara): Instruktur {
             $user = $this->buatAkun($validated['email'], $sandiSementara);
 
-            return Instruktur::create([
-                ...collect($validated)->except('email')->all(),
+            $instruktur = Instruktur::create([
+                ...collect($validated)->except(['email', 'bidang_keahlian'])->all(),
                 'id_user' => $user->id,
             ]);
+            $instruktur->simpanBidangKeahlian($validated['bidang_keahlian']);
+
+            return $instruktur;
         });
 
         return redirect()->route('instruktur.show', $instruktur->id)
@@ -75,14 +82,14 @@ class InstrukturController extends Controller
 
     public function show(int $id): View
     {
-        $instruktur = Instruktur::with(['jadwal.pelatihan', 'user'])->findOrFail($id);
+        $instruktur = Instruktur::with(['jadwal.pelatihan', 'user', 'bidangKeahlian'])->findOrFail($id);
 
         return view('instruktur.show', compact('instruktur'));
     }
 
     public function edit(int $id): View
     {
-        $instruktur = Instruktur::with('user')->findOrFail($id);
+        $instruktur = Instruktur::with(['user', 'bidangKeahlian'])->findOrFail($id);
         $bidangKeahlians = BidangKeahlian::orderBy('nama')->get();
 
         return view('instruktur.edit', compact('instruktur', 'bidangKeahlians'));
@@ -100,11 +107,12 @@ class InstrukturController extends Controller
             ],
             $this->pesanValidasi(),
         );
+        $this->pastikanBidangTidakGanda($validated['bidang_keahlian']);
 
         $sandiSementara = $instruktur->user === null ? Str::password(10, symbols: false) : null;
 
         DB::transaction(function () use ($instruktur, $validated, $sandiSementara): void {
-            $data = collect($validated)->except('email')->all();
+            $data = collect($validated)->except(['email', 'bidang_keahlian'])->all();
 
             if ($sandiSementara !== null) {
                 $data['id_user'] = $this->buatAkun($validated['email'], $sandiSementara)->id;
@@ -113,6 +121,7 @@ class InstrukturController extends Controller
             }
 
             $instruktur->update($data);
+            $instruktur->simpanBidangKeahlian($validated['bidang_keahlian']);
         });
 
         if ($sandiSementara !== null) {
@@ -158,8 +167,28 @@ class InstrukturController extends Controller
     {
         return [
             'nomor_wa' => ['nullable', 'regex:/^[0-9]{8,15}$/'],
-            'bidang_keahlian' => ['required', 'string', 'exists:bidang_keahlian,nama'],
+            'bidang_keahlian' => ['required', 'array', 'max:'.Instruktur::MAKS_BIDANG],
+            'bidang_keahlian.0' => ['required', 'integer', 'exists:bidang_keahlian,id'],
+            'bidang_keahlian.*' => ['nullable', 'integer', 'exists:bidang_keahlian,id'],
         ];
+    }
+
+    /**
+     * Bidang 1–3 tidak boleh sama.
+     *
+     * @param  array<int, int|string|null>  $idBidang
+     *
+     * @throws ValidationException
+     */
+    protected function pastikanBidangTidakGanda(array $idBidang): void
+    {
+        $terisi = collect($idBidang)->filter();
+
+        if ($terisi->count() !== $terisi->unique()->count()) {
+            throw ValidationException::withMessages([
+                'bidang_keahlian' => 'Bidang keahlian 1, 2, dan 3 tidak boleh sama.',
+            ]);
+        }
     }
 
     /**
@@ -176,8 +205,11 @@ class InstrukturController extends Controller
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah dipakai akun lain.',
             'nomor_wa.regex' => 'Nomor WA hanya angka, 8–15 digit (contoh: 081234567890).',
-            'bidang_keahlian.required' => 'Bidang keahlian wajib dipilih.',
-            'bidang_keahlian.exists' => 'Pilih bidang keahlian dari daftar master data.',
+            'bidang_keahlian.required' => 'Bidang keahlian 1 wajib dipilih.',
+            'bidang_keahlian.max' => 'Bidang keahlian maksimal 3.',
+            'bidang_keahlian.0.required' => 'Bidang keahlian 1 wajib dipilih.',
+            'bidang_keahlian.*.exists' => 'Pilih bidang keahlian dari daftar master data.',
+            'bidang_keahlian.*.integer' => 'Pilih bidang keahlian dari daftar master data.',
         ];
     }
 }

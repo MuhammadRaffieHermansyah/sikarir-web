@@ -15,7 +15,9 @@
                 @method('patch')
 
                 <x-ui.field data-invalid="{{ $errors->has('name') ? 'true' : 'false' }}">
-                    <x-ui.field-label for="name">Nama Lengkap</x-ui.field-label>
+                    <x-ui.field-label for="name">
+                        {{ $user->role === 'mitra' ? 'Nama Lengkap (PIC)' : 'Nama Lengkap' }}
+                    </x-ui.field-label>
                     <x-ui.input
                         id="name"
                         name="name"
@@ -49,6 +51,9 @@
                         </x-slot:leading>
                     </x-ui.input>
                     <x-ui.field-error :messages="$errors->get('email')" />
+                    @if ($user->role === 'mitra')
+                        <p class="text-[11px] text-muted-foreground">Mengubah alamat email memerlukan verifikasi ulang sebelum dapat mengakses dashboard.</p>
+                    @endif
 
                     @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                         <x-ui.alert tone="warning" class="mt-1">

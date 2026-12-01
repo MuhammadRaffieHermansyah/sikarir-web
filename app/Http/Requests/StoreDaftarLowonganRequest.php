@@ -11,25 +11,26 @@ class StoreDaftarLowonganRequest extends FormRequest
     {
         return true;
     }
+
     public function rules(): array
     {
         $idMitra = $this->input('id_mitra') ?? auth()->user()?->mitra?->id_mitra;
 
         return [
-            'id_mitra'        => 'nullable|exists:mitras,id_mitra',
-            'judul_lowongan'  => [
+            'id_mitra' => 'nullable|exists:mitras,id_mitra',
+            'judul_lowongan' => [
                 'required',
                 'string',
-                'max:255',
+                'max:100',
                 $idMitra
                     ? Rule::unique('daftar_lowongan', 'judul_lowongan')->where('id_mitra', $idMitra)
                     : 'nullable',
             ],
-            'lokasi'          => 'nullable|string|max:255',
-            'deskripsi'       => 'nullable|string',
-            'kualifikasi'     => 'nullable|string',
+            'lokasi' => 'nullable|string|max:150',
+            'deskripsi' => 'nullable|string',
+            'kualifikasi' => 'nullable|string',
             'tanggal_posting' => 'nullable|date',
-            'status'          => 'nullable|in:aktif,ditutup,draft',
+            'status' => 'nullable|in:aktif,ditutup,draft',
         ];
     }
 }

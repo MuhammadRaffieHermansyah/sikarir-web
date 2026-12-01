@@ -6,7 +6,6 @@ use App\Models\BidangKeahlian;
 use App\Models\Instruktur;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -64,13 +63,8 @@ class BidangKeahlianController extends Controller
 
         $validated = $request->validate($this->rules($bidangKeahlian->id), $this->messages());
 
-        DB::transaction(function () use ($bidangKeahlian, $validated): void {
-            // Instruktur menyimpan nama bidang, jadi ikut diganti saat nama master berubah.
-            Instruktur::where('bidang_keahlian', $bidangKeahlian->nama)
-                ->update(['bidang_keahlian' => $validated['nama']]);
-
-            $bidangKeahlian->update($validated);
-        });
+        // Instruktur terhubung lewat id, jadi cukup ganti nama master.
+        $bidangKeahlian->update($validated);
 
         return redirect()->route('bidang-keahlian.index')->with('success', 'Bidang keahlian berhasil diperbarui.');
     }
