@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('instruktur', function (Blueprint $table) {
             $table->id();
-            $table->string('nama');
-            $table->string('bidang_keahlian');
+            $table->string('nama', 100)->unique();
+            $table->string('bidang_keahlian', 100);
             $table->timestamps();
         });
     }
