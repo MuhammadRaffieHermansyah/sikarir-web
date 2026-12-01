@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\DaftarPelatihan;
 use App\Models\DurasiPelatihan;
-use App\Models\Instruktur;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,7 +12,7 @@ class DaftarPelatihanController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = DaftarPelatihan::with(['admin:id_admin,nama', 'instruktur:id,nama', 'durasi']);
+        $query = DaftarPelatihan::with(['jadwalTerbaru.instruktur:id,nama', 'durasi']);
 
         // Filter Pencarian Keyword (Nama Pelatihan atau Deskripsi)
         if ($request->filled('search')) {
@@ -34,24 +33,20 @@ class DaftarPelatihanController extends Controller
 
     public function create(): View
     {
-        $instrukturs = Instruktur::orderBy('nama')->get();
         $durations = DurasiPelatihan::orderBy('hari')->get();
 
-        return view('pelatihan.create', compact('instrukturs', 'durations'));
+        return view('pelatihan.create', compact('durations'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'id_instruktur' => 'required|exists:instruktur,id',
             'nama_pelatihan' => 'required|unique:daftar_pelatihan,nama_pelatihan|string|max:70|regex:/^[\pL\pN\s().,&\/+\-]+$/u',
             'deskripsi_pelatihan' => 'nullable|string',
             'kuota' => 'required|integer|min:1',
             'id_durasi' => 'nullable|exists:durasi_pelatihan,id_durasi',
             'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
-            'id_instruktur.required' => 'Instruktur penanggung jawab wajib dipilih.',
-            'id_instruktur.exists' => 'Instruktur yang dipilih tidak terdaftar.',
             'nama_pelatihan.required' => 'Nama kejuruan / program pelatihan wajib diisi.',
             'nama_pelatihan.unique' => 'Nama kejuruan / program pelatihan sudah ada.',
             'nama_pelatihan.max' => 'Nama kejuruan / program pelatihan maksimal 70 karakter.',
@@ -74,18 +69,17 @@ class DaftarPelatihanController extends Controller
 
     public function show(int $id): View
     {
-        $pelatihan = DaftarPelatihan::with(['admin.user', 'instruktur', 'durasi', 'jadwal.instruktur', 'jadwal.ruanganWorkshop', 'jadwal.kelas.peserta.user'])->findOrFail($id);
+        $pelatihan = DaftarPelatihan::with(['admin.user', 'durasi', 'jadwal.instruktur', 'jadwal.ruanganWorkshop', 'jadwal.kelas.peserta.user'])->findOrFail($id);
 
         return view('pelatihan.show', compact('pelatihan'));
     }
 
     public function edit(int $id): View
     {
-        $pelatihan = DaftarPelatihan::with(['durasi', 'instruktur'])->findOrFail($id);
-        $instrukturs = Instruktur::orderBy('nama')->get();
+        $pelatihan = DaftarPelatihan::with('durasi')->findOrFail($id);
         $durations = DurasiPelatihan::orderBy('hari')->get();
 
-        return view('pelatihan.edit', compact('pelatihan', 'instrukturs', 'durations'));
+        return view('pelatihan.edit', compact('pelatihan', 'durations'));
     }
 
     public function update(Request $request, int $id): RedirectResponse
@@ -93,15 +87,12 @@ class DaftarPelatihanController extends Controller
         $pelatihan = DaftarPelatihan::findOrFail($id);
 
         $validated = $request->validate([
-            'id_instruktur' => 'required|exists:instruktur,id',
             'nama_pelatihan' => 'required|string|max:70|regex:/^[\pL\pN\s().,&\/+\-]+$/u',
             'deskripsi_pelatihan' => 'nullable|string',
             'kuota' => 'required|integer|min:1',
             'id_durasi' => 'nullable|exists:durasi_pelatihan,id_durasi',
             'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
-            'id_instruktur.required' => 'Instruktur penanggung jawab wajib dipilih.',
-            'id_instruktur.exists' => 'Instruktur yang dipilih tidak terdaftar.',
             'nama_pelatihan.required' => 'Nama kejuruan / program pelatihan wajib diisi.',
             'nama_pelatihan.max' => 'Nama kejuruan / program pelatihan maksimal 70 karakter.',
             'kuota.required' => 'Kapasitas kuota peserta wajib ditentukan.',

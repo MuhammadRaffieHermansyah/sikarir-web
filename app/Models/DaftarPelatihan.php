@@ -6,6 +6,7 @@ use App\Models\Concerns\HasImageThumbnail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class DaftarPelatihan extends Model
 {
@@ -15,7 +16,7 @@ class DaftarPelatihan extends Model
 
     protected $primaryKey = 'id_pelatihan';
 
-    protected $fillable = ['id_admin', 'id_instruktur', 'nama_pelatihan', 'deskripsi_pelatihan', 'gambar', 'id_durasi', 'kuota'];
+    protected $fillable = ['id_admin', 'nama_pelatihan', 'deskripsi_pelatihan', 'gambar', 'id_durasi', 'kuota'];
 
     protected $casts = ['kuota' => 'integer'];
 
@@ -29,9 +30,15 @@ class DaftarPelatihan extends Model
         return $this->belongsTo(AdminBlk::class, 'id_admin');
     }
 
-    public function instruktur(): BelongsTo
+    /**
+     * Jadwal yang paling baru dibuat. Urutannya sama dengan hitungan kuota terisi di API.
+     */
+    public function jadwalTerbaru(): HasOne
     {
-        return $this->belongsTo(Instruktur::class, 'id_instruktur');
+        return $this->hasOne(JadwalPelatihan::class, 'id_pelatihan')->ofMany([
+            'created_at' => 'max',
+            'id_jadwal' => 'max',
+        ]);
     }
 
     public function durasi(): BelongsTo
