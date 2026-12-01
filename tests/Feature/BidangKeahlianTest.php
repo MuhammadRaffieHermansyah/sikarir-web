@@ -37,7 +37,7 @@ test('instruktur hanya bisa memakai bidang keahlian yang ada di master', functio
         ->assertSessionHasErrors('bidang_keahlian');
 
     $this->actingAs($this->admin)
-        ->post(route('instruktur.store'), ['nama' => 'Rudi Hartono', 'bidang_keahlian' => 'Tata Boga'])
+        ->post(route('instruktur.store'), ['nama' => 'Rudi Hartono', 'email' => 'rudi@sikarir.test', 'bidang_keahlian' => 'Tata Boga'])
         ->assertSessionDoesntHaveErrors();
 
     expect(Instruktur::where('nama', 'Rudi Hartono')->value('bidang_keahlian'))->toBe('Tata Boga');

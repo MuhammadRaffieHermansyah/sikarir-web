@@ -5,7 +5,7 @@
 @section('content')
   <x-ui.page-header
     title="Master Instruktur"
-    description="Kelola daftar instruktur dan bidang keahlian yang dapat ditugaskan pada jadwal & kelas."
+    description="Kelola akun instruktur, kontak, dan bidang keahlian yang dapat ditugaskan pada jadwal & kelas."
   >
     <x-slot:breadcrumb>
       <x-ui.breadcrumb>
@@ -24,7 +24,7 @@
     <x-slot:actions>
       <x-ui.button href="{{ route('instruktur.create') }}" class="bg-sikarir-lime font-bold text-sikarir-ink hover:bg-[#e5ff83]">
         <x-lucide-plus-circle />
-        Tambah Instruktur
+        Buat Akun Instruktur
       </x-ui.button>
     </x-slot:actions>
   </x-ui.page-header>
@@ -71,7 +71,7 @@
 
         <x-search-filter
           :action="route('instruktur.index')"
-          search-placeholder="Cari nama / bidang keahlian..."
+          search-placeholder="Cari nama / email / bidang keahlian..."
         />
       </div>
     </x-ui.card-header>
@@ -82,6 +82,7 @@
           <x-ui.table-row class="bg-muted/50 hover:bg-muted/50">
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">ID</x-ui.table-head>
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nama Instruktur</x-ui.table-head>
+            <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kontak</x-ui.table-head>
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Bidang Keahlian</x-ui.table-head>
             <x-ui.table-head class="px-4 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">Jadwal Diampu</x-ui.table-head>
             <x-ui.table-head class="px-4 text-end text-xs font-semibold uppercase tracking-wide text-muted-foreground">Aksi</x-ui.table-head>
@@ -107,6 +108,15 @@
                     {{ $instruktur->nama }}
                   </a>
                 </div>
+              </x-ui.table-cell>
+
+              <x-ui.table-cell class="px-4 py-3 text-xs">
+                @if ($instruktur->user)
+                  <div class="font-semibold text-foreground">{{ $instruktur->user->email }}</div>
+                @else
+                  <x-ui.badge tone="warning">Belum punya akun</x-ui.badge>
+                @endif
+                <div class="mt-0.5 text-muted-foreground">{{ $instruktur->nomor_wa ?: 'WA belum diisi' }}</div>
               </x-ui.table-cell>
 
               <x-ui.table-cell class="px-4 py-3">
@@ -167,7 +177,7 @@
             </x-ui.table-row>
           @empty
             <x-ui.table-row class="hover:bg-transparent">
-              <x-ui.table-cell colspan="5" class="p-0">
+              <x-ui.table-cell colspan="6" class="p-0">
                 <x-ui.empty class="border-0">
                   <x-ui.empty-header>
                     <x-ui.empty-media variant="icon">
@@ -187,7 +197,7 @@
                   @else
                     <x-ui.button href="{{ route('instruktur.create') }}" class="bg-sikarir-lime font-bold text-sikarir-ink hover:bg-[#e5ff83]">
                       <x-lucide-plus />
-                      Tambahkan Instruktur Pertama
+                      Buat Akun Instruktur Pertama
                     </x-ui.button>
                   @endif
                 </x-ui.empty>
