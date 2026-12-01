@@ -2,7 +2,6 @@
 
 use App\Models\Absen;
 use App\Models\DaftarPelatihan;
-use App\Models\Instruktur;
 use App\Models\JadwalPelatihan;
 use App\Models\Peserta;
 use App\Models\Sertifikat;
@@ -95,7 +94,6 @@ test('admin bisa export excel dan membuka halaman cetak', function () {
 test('validasi menerima alamat dan nama pelatihan dengan angka serta tanda baca', function () {
     $this->actingAs($this->admin)
         ->post(route('pelatihan.store'), [
-            'id_instruktur' => Instruktur::factory()->create()->id,
             'nama_pelatihan' => 'Teknisi AC 2 (Dasar)',
             'kuota' => 10,
         ])

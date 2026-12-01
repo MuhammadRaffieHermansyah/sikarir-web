@@ -104,7 +104,7 @@
                 </div>
               </div>
               <p id="hint-tgl-selesai" class="mt-1 hidden text-xs text-muted-foreground">
-                Dihitung otomatis â€” melewati Sabtu, Minggu &amp; libur nasional
+                Dihitung otomatis — melewati Sabtu, Minggu &amp; libur nasional
               </p>
               <x-ui.field-error :messages="$errors->get('tanggal_selesai')" />
             </x-ui.field>
@@ -113,7 +113,7 @@
           <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <x-ui.field data-invalid="{{ $errors->has('jam_mulai') ? 'true' : 'false' }}">
               <x-ui.field-label for="jam_mulai">Jam Mulai Belajar</x-ui.field-label>
-              <x-ui.input type="time" name="jam_mulai" id="jam_mulai" :value="old('jam_mulai', '07:00')" />
+              <x-ui.input type="time" name="jam_mulai" id="jam_mulai" :value="old('jam_mulai', '07:00')" required />
               <x-ui.field-error :messages="$errors->get('jam_mulai')" />
             </x-ui.field>
 
@@ -149,8 +149,8 @@
             </x-ui.field>
 
             <x-ui.field data-invalid="{{ $errors->has('id_ruangan_workshop') ? 'true' : 'false' }}">
-              <x-ui.field-label for="id_ruangan_workshop">Ruangan Workshop</x-ui.field-label>
-              <x-ui.select name="id_ruangan_workshop" id="id_ruangan_workshop" native class="w-full">
+              <x-ui.field-label for="id_ruangan_workshop">Ruangan Workshop <span class="text-destructive">*</span></x-ui.field-label>
+              <x-ui.select name="id_ruangan_workshop" id="id_ruangan_workshop" native class="w-full" required>
                 <option value="">-- Pilih Ruangan Workshop --</option>
                 @foreach ($ruanganWorkshops as $ruangan)
                   <option value="{{ $ruangan->id }}" @selected(old('id_ruangan_workshop') == $ruangan->id)>
@@ -350,7 +350,7 @@
           jumlahHariAktif = hari;
           jumlahJamTotal  = jam;
           var jph = (jam / hari % 1 === 0) ? (jam / hari) : (jam / hari).toFixed(1);
-          infoDurasiText.textContent = 'Durasi: ' + hari + ' Hari Kerja / ' + jam + ' Total Jam (' + jph + ' jam/hari) â€” Jam & tanggal selesai dihitung otomatis.';
+          infoDurasiText.textContent = 'Durasi: ' + hari + ' Hari Kerja / ' + jam + ' Total Jam (' + jph + ' jam/hari) — Jam & tanggal selesai dihitung otomatis.';
           infoDurasi.classList.remove('hidden');
           infoDurasi.classList.add('flex');
           hitungJamSelesai(hari, jam);
@@ -405,7 +405,7 @@
 
         if (kosong.length) {
           warnDataLibur.textContent = 'Data libur nasional tahun ' + kosong.join(', ') +
-            ' belum tersedia. Tanggal selesai hanya melewati Sabtu & Minggu â€” periksa manual.';
+            ' belum tersedia. Tanggal selesai hanya melewati Sabtu & Minggu — periksa manual.';
           warnDataLibur.classList.remove('hidden');
         } else {
           warnDataLibur.classList.add('hidden');

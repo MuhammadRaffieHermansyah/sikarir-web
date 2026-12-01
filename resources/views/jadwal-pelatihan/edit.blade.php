@@ -129,7 +129,7 @@
                 </div>
               </div>
               <p id="hint-tgl-selesai" class="mt-1 hidden text-xs text-muted-foreground">
-                Dihitung otomatis â€” melewati Sabtu, Minggu &amp; libur nasional
+                Dihitung otomatis — melewati Sabtu, Minggu &amp; libur nasional
               </p>
               <x-ui.field-error :messages="$errors->get('tanggal_selesai')" />
             </x-ui.field>
@@ -186,7 +186,7 @@
             </x-ui.field>
 
             <x-ui.field data-invalid="{{ $errors->has('id_ruangan_workshop') ? 'true' : 'false' }}">
-              <x-ui.field-label for="id_ruangan_workshop">Ruangan Workshop</x-ui.field-label>
+              <x-ui.field-label for="id_ruangan_workshop">Ruangan Workshop <span class="text-destructive">*</span></x-ui.field-label>
               <x-ui.select name="id_ruangan_workshop" id="id_ruangan_workshop" native class="w-full">
                 <option value="">-- Pilih Ruangan Workshop --</option>
                 @foreach ($ruanganWorkshops as $ruangan)
@@ -416,7 +416,7 @@
           jumlahJamTotal  = jam;
           var jph = (jam / hari % 1 === 0) ? (jam / hari) : (jam / hari).toFixed(1);
           infoDurasiText.textContent = 'Durasi: ' + hari + ' Hari Kerja / ' + jam +
-            ' Total Jam (' + jph + ' jam/hari) â€” Tanggal & jam selesai akan dihitung ulang.';
+            ' Total Jam (' + jph + ' jam/hari) — Tanggal & jam selesai akan dihitung ulang.';
           infoDurasi.classList.remove('hidden');
           infoDurasi.classList.add('flex');
           hitungJamSelesai(hari, jam);
@@ -473,7 +473,7 @@
 
         if (kosong.length) {
           warnDataLibur.textContent = 'Data libur nasional tahun ' + kosong.join(', ') +
-            ' belum tersedia. Tanggal selesai hanya melewati Sabtu & Minggu â€” periksa manual.';
+            ' belum tersedia. Tanggal selesai hanya melewati Sabtu & Minggu — periksa manual.';
           warnDataLibur.classList.remove('hidden');
         } else {
           warnDataLibur.classList.add('hidden');

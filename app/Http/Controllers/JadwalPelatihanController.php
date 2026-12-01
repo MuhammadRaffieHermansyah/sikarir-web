@@ -66,15 +66,12 @@ class JadwalPelatihanController extends Controller
         $validated = $request->validate([
             'id_pelatihan' => 'required|exists:daftar_pelatihan,id_pelatihan',
             'tanggal_mulai' => 'required|date|after_or_equal:today',
-            'tanggal_selesai' => 'required|date|after:tanggal_mulai',
-            'jam_mulai' => 'nullable|date_format:H:i',
-            'jam_selesai' => 'nullable|date_format:H:i|after:jam_mulai',
-            'id_instruktur' => 'nullable|exists:instruktur,id',
-            'id_ruangan_workshop' => 'nullable|exists:ruangan_workshop,id',
+            'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
+            'jam_mulai' => 'required|date_format:H:i',
+            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
+            'id_instruktur' => 'required|exists:instruktur,id',
+            'id_ruangan_workshop' => 'required|exists:ruangan_workshop,id',
             'status' => 'required|in:tersedia,berlangsung,selesai',
-            'lokasi_latitude' => 'nullable|numeric|between:-90,90',
-            'lokasi_longitude' => 'nullable|numeric|between:-180,180',
-            'radius_meter' => 'nullable|integer|min:10|max:10000',
         ], [
             'id_pelatihan.required' => 'Program pelatihan wajib dipilih.',
             'tanggal_mulai.required' => 'Tanggal mulai pelatihan wajib diisi.',
@@ -84,19 +81,15 @@ class JadwalPelatihanController extends Controller
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
             'jam_mulai.date_format' => 'Format jam mulai tidak valid (contoh: 08:00).',
             'jam_selesai.date_format' => 'Format jam selesai tidak valid (contoh: 15:30).',
+            'jam_mulai.required' => 'Jam mulai wajib diisi.',
+            'jam_selesai.required' => 'Jam selesai wajib diisi.',
+            'id_instruktur.required' => 'Instruktur pembimbing wajib dipilih.',
             'id_instruktur.exists' => 'Instruktur yang dipilih tidak terdaftar.',
+            'id_ruangan_workshop.required' => 'Ruangan workshop wajib dipilih.',
             'id_ruangan_workshop.exists' => 'Ruangan workshop yang dipilih tidak terdaftar.',
         ]);
 
-        if (empty($validated['lokasi_latitude'])) {
-            $validated['lokasi_latitude'] = -8.1763;
-        }
-        if (empty($validated['lokasi_longitude'])) {
-            $validated['lokasi_longitude'] = 113.7007;
-        }
-        if (empty($validated['radius_meter'])) {
-            $validated['radius_meter'] = 100;
-        }
+        JadwalPelatihan::pastikanTidakBentrok($validated);
 
         JadwalPelatihan::create($validated);
 
@@ -133,9 +126,6 @@ class JadwalPelatihanController extends Controller
             'id_instruktur' => 'required|exists:instruktur,id',
             'id_ruangan_workshop' => 'required|exists:ruangan_workshop,id',
             'status' => 'required|in:tersedia,berlangsung,selesai',
-            'lokasi_latitude' => 'nullable|numeric|between:-90,90',
-            'lokasi_longitude' => 'nullable|numeric|between:-180,180',
-            'radius_meter' => 'nullable|integer|min:10|max:10000',
         ], [
             'id_pelatihan.required' => 'Program pelatihan wajib dipilih.',
             'tanggal_mulai.required' => 'Tanggal mulai pelatihan wajib diisi.',
@@ -150,6 +140,8 @@ class JadwalPelatihanController extends Controller
             'id_ruangan_workshop.required' => 'Ruangan workshop wajib dipilih.',
             'id_ruangan_workshop.exists' => 'Ruangan workshop yang dipilih tidak terdaftar.',
         ]);
+
+        JadwalPelatihan::pastikanTidakBentrok($validated, $jadwal);
 
         $jadwal->update($validated);
 
