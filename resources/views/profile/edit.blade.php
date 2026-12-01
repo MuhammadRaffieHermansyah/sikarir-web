@@ -18,6 +18,11 @@
           <x-lucide-badge-check class="size-3.5 text-blue-500" />
           Mitra Terverifikasi
         </x-ui.badge>
+      @elseif ($isMitra && $user->mitra?->ditolak_at)
+        <x-ui.badge tone="danger" class="gap-1.5">
+          <x-lucide-circle-x class="size-3.5" />
+          Pengajuan Mitra Ditolak
+        </x-ui.badge>
       @elseif ($isMitra)
         <x-ui.badge tone="warning" class="gap-1.5">
           <x-lucide-clock-3 class="size-3.5" />
@@ -84,7 +89,7 @@
           <div class="flex items-center justify-between gap-3 text-xs">
             <span class="text-muted-foreground">{{ $isMitra ? 'Status Mitra' : 'Status Email' }}</span>
             <span class="font-semibold text-foreground">
-              {{ $isMitra ? ($isMitraVerified ? 'Terverifikasi' : 'Menunggu Verifikasi') : ($user->hasVerifiedEmail() ? 'Terverifikasi' : 'Belum Terverifikasi') }}
+              {{ $isMitra ? ($user->mitra?->statusVerifikasiLabel() ?? 'Pending') : ($user->hasVerifiedEmail() ? 'Terverifikasi' : 'Belum Terverifikasi') }}
             </span>
           </div>
           <div class="flex items-center justify-between gap-3 text-xs">

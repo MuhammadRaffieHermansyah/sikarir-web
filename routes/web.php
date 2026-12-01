@@ -57,8 +57,8 @@ Route::middleware(['auth', 'akses.web'])->group(function () {
 
     // Resource web routes (return views)
     Route::middleware('role:admin_blk')->group(function () {
-        Route::resource('mitras', MitraController::class);
-        Route::patch('mitras/{mitra}/verify', [MitraController::class, 'verify'])->name('mitras.verify');
+        Route::resource('mitras', MitraController::class)->only(['index', 'show'])->where(['mitra' => '[0-9]+']);
+        Route::patch('mitras/{mitra}/status', [MitraController::class, 'updateStatus'])->name('mitras.status');
         Route::patch('users/{user}/reset-password', ResetSandiPenggunaController::class)->name('users.reset-password');
         Route::get('mitras/{mitra}/documents/{document}', [MitraController::class, 'downloadDocument'])
             ->whereIn('document', ['legalitas', 'permohonan'])

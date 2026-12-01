@@ -5,7 +5,7 @@
 @section('content')
   <x-ui.page-header
     title="Kemitraan Dunia Usaha & Industri (DU/DI)"
-    description="Kelola kerjasama perusahaan mitra vokasi, ketersediaan kuota magang, dan penempatan kerja peserta."
+    description="Tinjau pengajuan perusahaan mitra dan atur status verifikasinya. Data perusahaan diisi mitra sendiri lewat Profil Akun."
   >
     <x-slot:breadcrumb>
       <x-ui.breadcrumb>
@@ -20,13 +20,6 @@
         </x-ui.breadcrumb-list>
       </x-ui.breadcrumb>
     </x-slot:breadcrumb>
-
-    <x-slot:actions>
-      <x-ui.button href="{{ route('mitras.create') }}" class="bg-sikarir-lime font-bold text-sikarir-ink hover:bg-[#e5ff83]">
-        <x-lucide-plus-circle />
-        Tambah Mitra DU/DI
-      </x-ui.button>
-    </x-slot:actions>
   </x-ui.page-header>
 
   @if (session('success'))
@@ -36,21 +29,31 @@
     </x-ui.alert>
   @endif
 
-  @if (request('verifikasi') === 'menunggu')
-    <x-ui.alert tone="warning">
-      <x-lucide-clock-3 />
-      <x-ui.alert-description>
-        Menampilkan mitra yang menunggu verifikasi.
-        <a href="{{ route('mitras.index') }}" class="font-bold underline">Tampilkan semua mitra</a>
-      </x-ui.alert-description>
-    </x-ui.alert>
-  @endif
+  @php
+    $statusAktif = request('verifikasi') === 'menunggu' ? 'pending' : request('status');
+    $statusAktif = array_key_exists((string) $statusAktif, \App\Models\Mitra::STATUS_LABEL) ? $statusAktif : null;
+  @endphp
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-    <x-ui.stat label="Total Mitra DU/DI" :value="(isset($mitras) ? $mitras->total() : 0) . ' Perusahaan'" icon="building-2" />
-    <x-ui.stat label="Status Kerjasama" value="100% Aktif" icon="briefcase" />
-    <x-ui.stat label="Verifikasi Industri" value="Terstandarisasi BLK" icon="check-check" />
+    <x-ui.stat label="Pending" :value="$jumlahPerStatus['pending'] . ' Perusahaan'" icon="clock-3" />
+    <x-ui.stat label="Terverifikasi" :value="$jumlahPerStatus['terverifikasi'] . ' Perusahaan'" icon="badge-check" />
+    <x-ui.stat label="Ditolak" :value="$jumlahPerStatus['ditolak'] . ' Perusahaan'" icon="circle-x" />
   </div>
+
+  <nav class="flex flex-wrap gap-2" aria-label="Filter status verifikasi">
+    @foreach (['' => 'Semua'] + \App\Models\Mitra::STATUS_LABEL as $kunci => $label)
+      <x-ui.button
+        href="{{ route('mitras.index', array_filter(['status' => $kunci, 'search' => request('search'), 'jenis_mitra' => request('jenis_mitra')])) }}"
+        :variant="($statusAktif ?? '') === $kunci ? 'default' : 'outline'"
+        size="sm"
+      >
+        {{ $label }}
+        @if ($kunci !== '')
+          <x-ui.badge variant="secondary" size="sm">{{ $jumlahPerStatus[$kunci] }}</x-ui.badge>
+        @endif
+      </x-ui.button>
+    @endforeach
+  </nav>
 
   <x-ui.card variant="sectioned" class="gap-0 overflow-hidden">
     <x-ui.card-header class="border-b pb-5">
@@ -83,6 +86,7 @@
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Bidang Usaha</x-ui.table-head>
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Wilayah / Lokasi</x-ui.table-head>
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kontak & PIC</x-ui.table-head>
+            <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</x-ui.table-head>
             <x-ui.table-head class="px-4 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lowongan</x-ui.table-head>
             <x-ui.table-head class="px-4 text-end text-xs font-semibold uppercase tracking-wide text-muted-foreground">Aksi</x-ui.table-head>
           </x-ui.table-row>
@@ -146,6 +150,10 @@
                 <div class="text-xs text-muted-foreground">{{ $mitra->jabatan_pic ?? 'PIC Industri' }}</div>
               </x-ui.table-cell>
 
+              <x-ui.table-cell class="px-4 py-3">
+                <x-mitra.status-badge :mitra="$mitra" />
+              </x-ui.table-cell>
+
               <x-ui.table-cell class="px-4 py-3 text-center">
                 <x-ui.badge tone="success" class="gap-1">
                   <x-lucide-briefcase class="size-3" />
@@ -164,43 +172,12 @@
                   >
                     <x-lucide-eye />
                   </x-ui.button>
-
-                  <x-ui.button
-                    href="{{ route('mitras.edit', $mitra->id_mitra) }}"
-                    variant="ghost"
-                    size="icon-sm"
-                    title="Edit"
-                    aria-label="Edit mitra {{ $mitra->nama_perusahaan }}"
-                  >
-                    <x-lucide-pencil />
-                  </x-ui.button>
-
-                  <form
-                    action="{{ route('mitras.destroy', $mitra->id_mitra) }}"
-                    method="POST"
-                    class="inline"
-                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus mitra ini?')"
-                  >
-                    @csrf
-                    @method('DELETE')
-
-                    <x-ui.button
-                      type="submit"
-                      variant="ghost"
-                      size="icon-sm"
-                      class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      title="Hapus"
-                      aria-label="Hapus mitra {{ $mitra->nama_perusahaan }}"
-                    >
-                      <x-lucide-trash-2 />
-                    </x-ui.button>
-                  </form>
                 </div>
               </x-ui.table-cell>
             </x-ui.table-row>
           @empty
             <x-ui.table-row class="hover:bg-transparent">
-              <x-ui.table-cell colspan="6" class="p-0">
+              <x-ui.table-cell colspan="7" class="p-0">
                 <x-ui.empty class="border-0">
                   <x-ui.empty-header>
                     <x-ui.empty-media variant="icon">
@@ -210,15 +187,10 @@
                     <x-ui.empty-description>Belum ada data Mitra DU/DI yang ditemukan.</x-ui.empty-description>
                   </x-ui.empty-header>
 
-                  @if (request('search') || request('jenis_mitra'))
+                  @if (request('search') || request('jenis_mitra') || $statusAktif)
                     <x-ui.button href="{{ route('mitras.index') }}" variant="outline" size="sm">
                       <x-lucide-rotate-ccw />
                       Reset Filter Pencarian
-                    </x-ui.button>
-                  @else
-                    <x-ui.button href="{{ route('mitras.create') }}" class="bg-sikarir-lime font-bold text-sikarir-ink hover:bg-[#e5ff83]">
-                      <x-lucide-plus />
-                      Tambahkan Mitra Pertama
                     </x-ui.button>
                   @endif
                 </x-ui.empty>
