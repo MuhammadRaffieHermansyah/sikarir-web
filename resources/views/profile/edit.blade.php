@@ -40,6 +40,9 @@
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
     <div class="space-y-6 lg:col-span-2">
       @include('profile.partials.update-profile-information-form')
+      @if ($isMitra && $mitra)
+        @include('profile.partials.update-mitra-form')
+      @endif
       @include('profile.partials.update-password-form')
     </div>
 

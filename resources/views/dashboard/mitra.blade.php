@@ -29,6 +29,23 @@
       </x-ui.card-content>
     </x-ui.card>
   @else
+    @if (! empty($kolomKosong))
+      <x-ui.alert tone="info" data-testid="banner-lengkapi-profil" class="items-center">
+        <x-lucide-megaphone />
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <x-ui.alert-title class="font-bold">Akun Anda sudah diverifikasi. Yuk, lengkapi data perusahaan!</x-ui.alert-title>
+            <x-ui.alert-description>
+              Masih ada {{ count($kolomKosong) }} data yang kosong: {{ implode(', ', $kolomKosong) }}.
+            </x-ui.alert-description>
+          </div>
+          <x-ui.button href="{{ route('profile.edit') }}#data-perusahaan" size="sm" class="shrink-0">
+            <x-lucide-settings /> Lengkapi Profil
+          </x-ui.button>
+        </div>
+      </x-ui.alert>
+    @endif
+
     <x-ui.card class="relative overflow-hidden border-primary/30 bg-gradient-to-r from-primary via-[#0d4335] to-[#0a2f26] text-primary-foreground">
       <div class="relative z-10 flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
         <div class="max-w-2xl">
