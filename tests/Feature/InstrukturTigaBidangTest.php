@@ -83,9 +83,10 @@ test('daftar dan detail instruktur menampilkan semua bidang', function () {
         ->assertSee('Tata Boga, Teknik Las');
 });
 
-test('bidang keahlian disimpan sebagai foreign key dan kolom bio dihapus', function () {
+test('bidang keahlian disimpan sebagai foreign key, kolom bio dan keahlian dihapus', function () {
     expect(Schema::hasColumn('instruktur', 'bidang_keahlian'))->toBeFalse()
         ->and(Schema::hasColumn('instruktur', 'bio'))->toBeFalse()
+        ->and(Schema::hasColumn('instruktur', 'keahlian'))->toBeFalse()
         ->and(Schema::hasTable('instruktur_bidang_keahlian'))->toBeTrue();
 
     $instruktur = Instruktur::factory()->denganBidang('Tata Boga')->create();
