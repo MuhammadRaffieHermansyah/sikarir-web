@@ -526,20 +526,14 @@ class AbsenController extends Controller
             ];
         }
 
-        // Titik acuan: lokasi sesi bila diatur, selain itu lokasi jadwal.
-        $jadwal = JadwalPelatihan::find($data['id_jadwal']);
-        $titik = ($sesi && $sesi->lokasi_latitude !== null && $sesi->lokasi_longitude !== null) ? $sesi : $jadwal;
+        // Titik acuan: lokasi sesi bila diatur instruktur, selain itu titik BLK dari config.
+        $sesiPunyaTitik = $sesi && $sesi->lokasi_latitude !== null && $sesi->lokasi_longitude !== null;
+        $titikLat = $sesiPunyaTitik ? (float) $sesi->lokasi_latitude : (float) config('blk.presensi.latitude');
+        $titikLng = $sesiPunyaTitik ? (float) $sesi->lokasi_longitude : (float) config('blk.presensi.longitude');
 
-        if (! $titik || $titik->lokasi_latitude === null || $titik->lokasi_longitude === null) {
-            return ['error' => false, 'message' => 'OK', 'jarak_meter' => null, 'radius_meter' => null];
-        }
+        $jarakMeter = $this->hitungJarak((float) $lat, (float) $lng, $titikLat, $titikLng);
 
-        $jarakMeter = $this->hitungJarak(
-            (float) $lat, (float) $lng,
-            (float) $titik->lokasi_latitude, (float) $titik->lokasi_longitude
-        );
-
-        $radiusMeter = $sesi?->radius_meter ?? $jadwal?->radius_meter ?? self::DEFAULT_RADIUS;
+        $radiusMeter = $sesi?->radius_meter ?? (int) config('blk.presensi.radius_meter', self::DEFAULT_RADIUS);
 
         if ($jarakMeter > $radiusMeter) {
             return [
