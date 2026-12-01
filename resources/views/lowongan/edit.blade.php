@@ -11,7 +11,7 @@
       <x-ui.breadcrumb>
         <x-ui.breadcrumb-list>
           <x-ui.breadcrumb-item>
-            <x-ui.breadcrumb-link href="{{ route('admin-blk.index') }}">Beranda</x-ui.breadcrumb-link>
+            <x-ui.breadcrumb-link href="{{ route('dashboard') }}">Beranda</x-ui.breadcrumb-link>
           </x-ui.breadcrumb-item>
           <x-ui.breadcrumb-separator />
           <x-ui.breadcrumb-item>
@@ -80,9 +80,14 @@
 
         <x-ui.card-content class="space-y-5">
           <div class="flex items-center gap-3 rounded-lg border border-border bg-accent/40 p-3.5">
-            <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-xs font-bold uppercase text-primary-foreground">
-              {{ strtoupper(substr($lowongan->mitra->nama_perusahaan ?? 'M', 0, 2)) }}
-            </span>
+            @if ($lowongan->mitra?->logo_url)
+              <img src="{{ $lowongan->mitra->logo_url }}" alt="Logo {{ $lowongan->mitra->nama_perusahaan }}"
+                class="size-9 shrink-0 rounded-lg border border-border bg-white object-contain p-0.5">
+            @else
+              <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-xs font-bold uppercase text-primary-foreground">
+                {{ strtoupper(substr($lowongan->mitra->nama_perusahaan ?? 'M', 0, 2)) }}
+              </span>
+            @endif
             <div>
               <div class="text-xs font-medium text-muted-foreground">Perusahaan Penerbit Lowongan</div>
               <div class="text-xs font-bold text-foreground">
@@ -98,24 +103,26 @@
               name="judul_lowongan"
               type="text"
               :value="old('judul_lowongan', $lowongan->judul_lowongan)"
+              required
             />
             <x-ui.field-error :messages="$errors->get('judul_lowongan')" />
           </x-ui.field>
 
           <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <x-ui.field data-invalid="{{ $errors->has('lokasi') ? 'true' : 'false' }}">
-              <x-ui.field-label for="lokasi">Lokasi Penempatan</x-ui.field-label>
-              <x-ui.input id="lokasi" name="lokasi" type="text" :value="old('lokasi', $lowongan->lokasi)" />
+              <x-ui.field-label for="lokasi">Lokasi Penempatan <span class="text-destructive">*</span></x-ui.field-label>
+              <x-ui.input id="lokasi" name="lokasi" type="text" :value="old('lokasi', $lowongan->lokasi)" maxlength="150" required />
               <x-ui.field-error :messages="$errors->get('lokasi')" />
             </x-ui.field>
 
             <x-ui.field data-invalid="{{ $errors->has('tanggal_posting') ? 'true' : 'false' }}">
-              <x-ui.field-label for="tanggal_posting">Tanggal Posting</x-ui.field-label>
+              <x-ui.field-label for="tanggal_posting">Tanggal Posting <span class="text-destructive">*</span></x-ui.field-label>
               <x-ui.input
                 id="tanggal_posting"
                 name="tanggal_posting"
                 type="date"
                 :value="old('tanggal_posting', $lowongan->tanggal_posting ? $lowongan->tanggal_posting->format('Y-m-d') : '')"
+                required
               />
               <x-ui.field-error :messages="$errors->get('tanggal_posting')" />
             </x-ui.field>
@@ -123,7 +130,7 @@
 
           <x-ui.field data-invalid="{{ $errors->has('status') ? 'true' : 'false' }}">
             <x-ui.field-label for="status">Status Publikasi <span class="text-destructive">*</span></x-ui.field-label>
-            <x-ui.select name="status" id="status" native class="w-full">
+            <x-ui.select name="status" id="status" native class="w-full" required>
               <option value="aktif" @selected(old('status', $lowongan->status) == 'aktif')>Aktif</option>
               <option value="draft" @selected(old('status', $lowongan->status) == 'draft')>Draft</option>
               <option value="ditutup" @selected(old('status', $lowongan->status) == 'ditutup')>Ditutup</option>
@@ -132,14 +139,14 @@
           </x-ui.field>
 
           <x-ui.field data-invalid="{{ $errors->has('deskripsi') ? 'true' : 'false' }}">
-            <x-ui.field-label for="deskripsi">Deskripsi Pekerjaan</x-ui.field-label>
-            <x-ui.textarea id="deskripsi" name="deskripsi" rows="4">{{ old('deskripsi', $lowongan->deskripsi) }}</x-ui.textarea>
+            <x-ui.field-label for="deskripsi">Deskripsi Pekerjaan <span class="text-destructive">*</span></x-ui.field-label>
+            <x-ui.textarea id="deskripsi" name="deskripsi" rows="4" required>{{ old('deskripsi', $lowongan->deskripsi) }}</x-ui.textarea>
             <x-ui.field-error :messages="$errors->get('deskripsi')" />
           </x-ui.field>
 
           <x-ui.field data-invalid="{{ $errors->has('kualifikasi') ? 'true' : 'false' }}">
-            <x-ui.field-label for="kualifikasi">Kualifikasi & Persyaratan</x-ui.field-label>
-            <x-ui.textarea id="kualifikasi" name="kualifikasi" rows="4">{{ old('kualifikasi', $lowongan->kualifikasi) }}</x-ui.textarea>
+            <x-ui.field-label for="kualifikasi">Kualifikasi & Persyaratan <span class="text-destructive">*</span></x-ui.field-label>
+            <x-ui.textarea id="kualifikasi" name="kualifikasi" rows="4" required>{{ old('kualifikasi', $lowongan->kualifikasi) }}</x-ui.textarea>
             <x-ui.field-error :messages="$errors->get('kualifikasi')" />
           </x-ui.field>
         </x-ui.card-content>

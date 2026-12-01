@@ -9,7 +9,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -46,10 +45,13 @@ class ProfileController extends Controller
 
         if ($request->hasFile('logo_perusahaan')) {
             if ($mitra->logo_perusahaan) {
-                Storage::disk('public')->delete($mitra->logo_perusahaan);
+                $this->deleteImage($mitra->logo_perusahaan);
             }
 
             $validated['logo_perusahaan'] = $this->storeImage($request->file('logo_perusahaan'), 'logos/mitras', 512, 512);
+        } elseif ($request->boolean('hapus_logo') && $mitra->logo_perusahaan) {
+            $this->deleteImage($mitra->logo_perusahaan);
+            $validated['logo_perusahaan'] = null;
         }
 
         $mitra->update($validated);
@@ -89,6 +91,12 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        if ($user->role === 'mitra' && $user->mitra) {
+            $user->mitra->lowongan()
+                ->where('status', '!=', 'ditutup')
+                ->update(['status' => 'ditutup']);
+        }
 
         Auth::logout();
 

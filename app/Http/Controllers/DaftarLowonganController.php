@@ -107,6 +107,7 @@ class DaftarLowonganController extends Controller
             'judul_lowongan.unique' => 'Perusahaan Anda sudah memiliki lowongan dengan judul tersebut.',
             'judul_lowongan.max' => 'Judul posisi lowongan maksimal 100 karakter.',
             'lokasi.required' => 'Lokasi penempatan wajib diisi.',
+            'lokasi.max' => 'Lokasi penempatan maksimal 150 karakter.',
             'deskripsi.required' => 'Deskripsi pekerjaan wajib diisi.',
             'kualifikasi.required' => 'Kualifikasi & persyaratan wajib diisi.',
             'status.in' => 'Status lowongan harus aktif, draft, atau ditutup.',
@@ -120,6 +121,7 @@ class DaftarLowonganController extends Controller
         if (empty($validated['tanggal_posting'])) {
             $validated['tanggal_posting'] = now()->format('Y-m-d');
         }
+
         if ($request->hasFile('gambar')) {
             $validated['gambar'] = $this->storeImage($request->file('gambar'), 'lowongan', 1280, 1280, 640);
         }
@@ -181,6 +183,7 @@ class DaftarLowonganController extends Controller
             'judul_lowongan.unique' => 'Perusahaan Anda sudah memiliki lowongan lain dengan judul tersebut.',
             'judul_lowongan.max' => 'Judul posisi lowongan maksimal 100 karakter.',
             'lokasi.required' => 'Lokasi penempatan wajib diisi.',
+            'lokasi.max' => 'Lokasi penempatan maksimal 150 karakter.',
             'deskripsi.required' => 'Deskripsi pekerjaan wajib diisi.',
             'kualifikasi.required' => 'Kualifikasi & persyaratan wajib diisi.',
             'status.in' => 'Status lowongan harus aktif, draft, atau ditutup.',
@@ -189,6 +192,10 @@ class DaftarLowonganController extends Controller
             'gambar.mimes' => 'Format gambar harus JPG, PNG, atau WEBP.',
             'gambar.max' => 'Ukuran gambar maksimal 2 MB.',
         ]);
+
+        if (empty($validated['tanggal_posting'])) {
+            $validated['tanggal_posting'] = $lowongan->tanggal_posting?->format('Y-m-d') ?? now()->format('Y-m-d');
+        }
 
         if ($request->hasFile('gambar')) {
             if ($lowongan->gambar) {

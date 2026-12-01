@@ -22,6 +22,20 @@ class UpdateMitraProfileRequest extends FormRequest
         return $user?->role === 'mitra' && (bool) $user->mitra?->is_verified;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('no_telp')) {
+            return;
+        }
+
+        $telp = preg_replace('/[\s\-()]/', '', (string) $this->input('no_telp'));
+        if (str_starts_with($telp, '+62')) {
+            $telp = '0'.substr($telp, 3);
+        }
+
+        $this->merge(['no_telp' => $telp]);
+    }
+
     /**
      * Semua kolom boleh kosong agar mitra bisa melengkapi data bertahap;
      * kolom yang masih kosong diingatkan lewat banner di dashboard.
@@ -30,7 +44,7 @@ class UpdateMitraProfileRequest extends FormRequest
      */
     public function rules(): array
     {
-        $idMitra = $this->user()->mitra->id_mitra;
+        $idMitra = $this->user()?->mitra?->id_mitra;
         $teksUmum = 'regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u';
         $teksWilayah = 'regex:/^[\pL\s.,\x27\-]+$/u';
 

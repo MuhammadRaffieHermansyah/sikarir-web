@@ -49,7 +49,14 @@
     <div class="space-y-6">
       <x-ui.card>
         <div class="flex items-center gap-4">
-          <x-ui.avatar class="size-14">
+          <x-ui.avatar class="size-14 border border-border/60">
+            @if ($isMitra && $mitra?->logo_url)
+              <x-ui.avatar-image
+                :src="$mitra->logo_url"
+                :alt="$mitra->nama_perusahaan"
+                class="bg-white object-contain p-1"
+              />
+            @endif
             <x-ui.avatar-fallback class="bg-primary/10 text-lg font-bold text-primary">
               {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
             </x-ui.avatar-fallback>

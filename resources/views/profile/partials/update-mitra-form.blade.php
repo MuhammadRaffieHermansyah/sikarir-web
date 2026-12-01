@@ -89,6 +89,9 @@
                   @if (! $isLocked && isset($kolomKosong[$kolom]))<span class="text-xs font-normal text-warning">· belum diisi</span>@endif
                 </x-ui.field-label>
                 <x-ui.input :id="$kolom" :name="$kolom" :type="$type" :value="old($kolom, $mitra->{$kolom})" :placeholder="$placeholder" />
+                @if ($kolom === 'no_telp')
+                  <p class="text-[11px] text-muted-foreground">Masukkan 10–13 digit angka (contoh: 081234567890).</p>
+                @endif
                 <x-ui.field-error :messages="$errors->get($kolom)" />
               </x-ui.field>
             @endforeach
@@ -109,15 +112,29 @@
               </x-ui.field-label>
               <div class="flex items-center gap-4">
                 <div class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-muted/40">
-                  @if ($mitra->logo_perusahaan)
-                    <img src="{{ Storage::url($mitra->logo_perusahaan) }}" alt="Logo {{ $mitra->nama_perusahaan }}" class="size-full object-contain">
-                  @else
-                    <x-lucide-image class="size-5 text-muted-foreground" />
-                  @endif
+                  <img
+                    id="logo-preview"
+                    src="{{ $mitra->logo_perusahaan ? Storage::url($mitra->logo_perusahaan) : '' }}"
+                    alt="Logo {{ $mitra->nama_perusahaan }}"
+                    class="{{ $mitra->logo_perusahaan ? '' : 'hidden' }} size-full object-contain"
+                  >
+                  <x-lucide-image id="logo-placeholder" class="{{ $mitra->logo_perusahaan ? 'hidden' : '' }} size-5 text-muted-foreground" />
                 </div>
-                <div class="min-w-0 flex-1">
-                  <x-ui.input id="logo_perusahaan" name="logo_perusahaan" type="file" accept="image/jpeg,image/png,image/webp" />
-                  <p class="mt-1 text-xs text-muted-foreground">PNG, JPG, atau WEBP · maks. 2MB{{ $mitra->logo_perusahaan ? ' · kosongkan jika tidak diganti' : '' }}</p>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <x-ui.input id="logo_perusahaan" name="logo_perusahaan" type="file" accept="image/jpeg,image/png,image/webp" class="flex-1" />
+                    <input type="hidden" name="hapus_logo" id="hapus_logo" value="0">
+                    @unless ($isLocked)
+                      <button
+                        type="button"
+                        id="remove-logo"
+                        class="{{ $mitra->logo_perusahaan ? '' : 'hidden' }} shrink-0 rounded-lg bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive transition hover:bg-destructive/15"
+                      >
+                        Hapus logo
+                      </button>
+                    @endunless
+                  </div>
+                  <p class="text-xs text-muted-foreground">PNG, JPG, atau WEBP · maks. 2MB{{ $mitra->logo_perusahaan ? ' · kosongkan jika tidak diganti' : '' }}</p>
                 </div>
               </div>
               <x-ui.field-error :messages="$errors->get('logo_perusahaan')" />
@@ -150,3 +167,46 @@
     </x-ui.card-content>
   </x-ui.card>
 </section>
+
+@unless ($isLocked)
+  @push('scripts')
+    <script>
+      (() => {
+        const logoInput = document.getElementById('logo_perusahaan');
+        const logoPreview = document.getElementById('logo-preview');
+        const logoPlaceholder = document.getElementById('logo-placeholder');
+        const logoRemove = document.getElementById('remove-logo');
+        const logoHapus = document.getElementById('hapus_logo');
+        if (!logoInput || !logoPreview || !logoPlaceholder || !logoHapus) return;
+
+        let objectUrl;
+        logoInput.addEventListener('change', () => {
+          const file = logoInput.files[0];
+          if (!file) return;
+          if (file.size > 2 * 1024 * 1024) {
+            alert('Ukuran file logo maksimal 2MB.');
+            logoInput.value = '';
+            return;
+          }
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+          objectUrl = URL.createObjectURL(file);
+          logoPreview.src = objectUrl;
+          logoPreview.classList.remove('hidden');
+          logoPlaceholder.classList.add('hidden');
+          logoRemove?.classList.remove('hidden');
+          logoHapus.value = '0';
+        });
+
+        logoRemove?.addEventListener('click', () => {
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+          logoInput.value = '';
+          logoPreview.src = '';
+          logoPreview.classList.add('hidden');
+          logoPlaceholder.classList.remove('hidden');
+          logoRemove.classList.add('hidden');
+          logoHapus.value = '1';
+        });
+      })();
+    </script>
+  @endpush
+@endunless
