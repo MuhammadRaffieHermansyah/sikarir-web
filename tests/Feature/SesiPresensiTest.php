@@ -14,8 +14,6 @@ beforeEach(function () {
     $this->instruktur = Instruktur::factory()->create(['id_user' => $this->userInstruktur->id]);
     $this->jadwal = JadwalPelatihan::factory()->create([
         'id_instruktur' => $this->instruktur->id,
-        'lokasi_latitude' => null,
-        'lokasi_longitude' => null,
     ]);
     $this->peserta = Peserta::factory()->create();
     $this->kelas = KelasPelatihan::factory()->create([
