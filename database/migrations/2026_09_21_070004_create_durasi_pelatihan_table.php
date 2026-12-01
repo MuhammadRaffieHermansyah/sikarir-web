@@ -6,23 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::table('durasi_pelatihan', function (Blueprint $table) {
+        Schema::create('durasi_pelatihan', function (Blueprint $table) {
+            $table->id('id_durasi');
+            $table->integer('hari');
+            $table->integer('jam');
+            $table->timestamps();
             $table->unique(['hari', 'jam']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::table('durasi_pelatihan', function (Blueprint $table) {
-            $table->dropUnique(['hari', 'jam']);
-        });
+        Schema::dropIfExists('durasi_pelatihan');
     }
 };
