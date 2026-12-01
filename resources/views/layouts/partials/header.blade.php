@@ -6,6 +6,7 @@
         default => 'Mitra DU/DI',
     };
     $initial = mb_strtoupper(mb_substr($user?->name ?? 'U', 0, 1));
+    $mitraLogoUrl = $user?->role === 'mitra' ? $user->mitra?->logo_url : null;
 @endphp
 
 <header class="flex h-[var(--app-header-height)] shrink-0 items-center gap-3 border-b border-border bg-background px-4 sm:px-6 lg:px-8">
@@ -24,7 +25,14 @@
         <x-ui.dropdown-menu>
             <x-ui.dropdown-menu-trigger>
                 <x-ui.button variant="ghost" class="h-auto gap-2 px-2 py-1.5" aria-label="Buka profil {{ $user?->name }}">
-                    <x-ui.avatar class="size-9 rounded-xl">
+                    <x-ui.avatar class="size-9 rounded-xl border border-border/60">
+                        @if ($mitraLogoUrl)
+                            <x-ui.avatar-image
+                                :src="$mitraLogoUrl"
+                                :alt="$user?->mitra?->nama_perusahaan ?? $user?->name"
+                                class="rounded-xl bg-white object-contain p-0.5"
+                            />
+                        @endif
                         <x-ui.avatar-fallback class="rounded-xl bg-primary text-xs font-bold text-primary-foreground">
                             {{ $initial }}
                         </x-ui.avatar-fallback>
