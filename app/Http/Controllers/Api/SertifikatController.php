@@ -26,7 +26,7 @@ class SertifikatController extends Controller
     )]
     public function index(): JsonResponse
     {
-        return SertifikatResource::collection(Sertifikat::with(['peserta.user', 'jadwal.pelatihan', 'admin.user'])->latest()->paginate(15))->response();
+        return SertifikatResource::collection(Sertifikat::with(['peserta.user', 'jadwal.pelatihan'])->latest()->paginate(15))->response();
     }
 
     #[OA\Get(
@@ -48,7 +48,7 @@ class SertifikatController extends Controller
             return response()->json(['message' => 'Data peserta tidak ditemukan.', 'data' => []], 200);
         }
 
-        $sertifikats = Sertifikat::with(['peserta.user', 'jadwal.pelatihan', 'admin.user'])
+        $sertifikats = Sertifikat::with(['peserta.user', 'jadwal.pelatihan'])
             ->where('id_peserta', $peserta->id_peserta)
             ->latest('tanggal_terbit')
             ->get();
@@ -69,11 +69,10 @@ class SertifikatController extends Controller
             content: new OA\MediaType(
                 mediaType: 'multipart/form-data',
                 schema: new OA\Schema(
-                    required: ['id_peserta', 'id_jadwal', 'id_admin', 'no_sertifikat', 'tanggal_terbit'],
+                    required: ['id_peserta', 'id_jadwal', 'no_sertifikat', 'tanggal_terbit'],
                     properties: [
                         new OA\Property(property: 'id_peserta', type: 'integer'),
                         new OA\Property(property: 'id_jadwal', type: 'integer'),
-                        new OA\Property(property: 'id_admin', type: 'integer'),
                         new OA\Property(property: 'no_sertifikat', type: 'string'),
                         new OA\Property(property: 'tanggal_terbit', type: 'string', format: 'date'),
                         new OA\Property(property: 'file_sertifikat', type: 'string', format: 'binary', description: 'File sertifikat (PDF, maks 5MB)'),
@@ -99,7 +98,7 @@ class SertifikatController extends Controller
         }
         $item = Sertifikat::create($data);
 
-        return (new SertifikatResource($item->load(['peserta.user', 'jadwal.pelatihan', 'admin.user'])))->response()->setStatusCode(201);
+        return (new SertifikatResource($item->load(['peserta.user', 'jadwal.pelatihan'])))->response()->setStatusCode(201);
     }
 
     #[OA\Get(
@@ -117,7 +116,7 @@ class SertifikatController extends Controller
     )]
     public function show(Request $request, int $id): JsonResponse
     {
-        $sertifikat = Sertifikat::with(['peserta.user', 'jadwal.pelatihan', 'admin.user'])->findOrFail($id);
+        $sertifikat = Sertifikat::with(['peserta.user', 'jadwal.pelatihan'])->findOrFail($id);
         $user = $request->user();
         abort_unless(
             $user->role === 'admin_blk' || (int) $sertifikat->id_peserta === (int) $user->peserta?->id_peserta,
@@ -144,7 +143,6 @@ class SertifikatController extends Controller
                     properties: [
                         new OA\Property(property: 'id_peserta', type: 'integer'),
                         new OA\Property(property: 'id_jadwal', type: 'integer'),
-                        new OA\Property(property: 'id_admin', type: 'integer'),
                         new OA\Property(property: 'no_sertifikat', type: 'string'),
                         new OA\Property(property: 'tanggal_terbit', type: 'string', format: 'date'),
                         new OA\Property(property: 'file_sertifikat', type: 'string', format: 'binary'),
@@ -178,7 +176,7 @@ class SertifikatController extends Controller
         }
         $item->update($data);
 
-        return (new SertifikatResource($item->fresh()->load(['peserta.user', 'jadwal.pelatihan', 'admin.user'])))->response();
+        return (new SertifikatResource($item->fresh()->load(['peserta.user', 'jadwal.pelatihan'])))->response();
     }
 
     #[OA\Delete(

@@ -31,12 +31,11 @@ test('admin bisa menambah instruktur dengan gelar dan apostrof pada nama', funct
         ->assertSessionDoesntHaveErrors(['nama', 'bidang_keahlian']);
 });
 
-test('admin bisa memperbarui mitra dengan nama perusahaan bertanda baca', function () {
-    $admin = User::factory()->create(['role' => 'admin_blk']);
-    $mitra = Mitra::factory()->create();
+test('mitra bisa memperbarui data perusahaan dengan nama bertanda baca', function () {
+    $mitra = Mitra::factory()->create(['is_verified' => true]);
 
-    $this->actingAs($admin)
-        ->put(route('mitras.update', $mitra->id_mitra), [
+    $this->actingAs($mitra->user)
+        ->patch(route('profile.mitra.update'), [
             'nama_perusahaan' => 'PT. Maju Jaya Sentosa',
             'bidang_usaha' => 'Manufaktur & Logistik',
             'jabatan_pic' => 'Kepala Divisi HRD',

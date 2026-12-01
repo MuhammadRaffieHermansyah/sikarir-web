@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\HariLibur;
+use App\Models\JadwalPelatihan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -32,9 +33,9 @@ class HariLiburController extends Controller
             ->all();
 
         return response()->json([
-            'tahun'      => $tahun,
+            'tahun' => $tahun,
             'hari_libur' => $tanggal,
-            'tersedia'   => count($tanggal) > 0,
+            'tersedia' => count($tanggal) > 0,
         ]);
     }
 
@@ -57,6 +58,7 @@ class HariLiburController extends Controller
 
             if (! $response->successful()) {
                 Log::warning("HariLibur: API membalas {$response->status()} untuk tahun {$tahun}");
+
                 return;
             }
 
@@ -65,10 +67,10 @@ class HariLiburController extends Controller
                 // Mau cuti bersama TIDAK dihitung? Tambahkan:
                 // ->filter(fn ($i) => ($i['type'] ?? '') === 'holiday')
                 ->map(fn ($i) => [
-                    'tanggal'    => Carbon::parse($i['date'])->toDateString(),
+                    'tanggal' => Carbon::parse($i['date'])->toDateString(),
                     'keterangan' => ($i['name'] ?? 'Hari libur')
-                                    . (($i['type'] ?? '') === 'leave' ? ' (Cuti Bersama)' : ''),
-                    'sumber'     => 'api',
+                                    .(($i['type'] ?? '') === 'leave' ? ' (Cuti Bersama)' : ''),
+                    'sumber' => 'api',
                 ])
                 ->unique('tanggal')
                 ->values()
@@ -76,11 +78,15 @@ class HariLiburController extends Controller
 
             if ($rows) {
                 HariLibur::upsert($rows, ['tanggal'], ['keterangan']);
+
+                JadwalPelatihan::whereDate('tanggal_mulai', '<=', "{$tahun}-12-31")
+                    ->whereDate('tanggal_selesai', '>=', "{$tahun}-01-01")
+                    ->each(fn (JadwalPelatihan $jadwal) => $jadwal->sinkronHariLibur());
             } else {
                 Log::warning("HariLibur: API tidak mengembalikan data untuk tahun {$tahun}");
             }
         } catch (\Throwable $e) {
-            Log::warning("HariLibur: sinkron gagal tahun {$tahun}: " . $e->getMessage());
+            Log::warning("HariLibur: sinkron gagal tahun {$tahun}: ".$e->getMessage());
         }
     }
 }

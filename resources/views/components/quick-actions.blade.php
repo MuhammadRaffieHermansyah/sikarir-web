@@ -14,9 +14,9 @@
             <x-lucide-chevron-right class="ms-auto size-4 text-muted-foreground" />
         </x-ui.item>
 
-        <x-ui.item href="{{ route('mitras.create') }}" size="sm" class="hover:bg-accent/50">
+        <x-ui.item href="{{ route('mitras.index', ['status' => 'pending']) }}" size="sm" class="hover:bg-accent/50">
             <x-lucide-building class="size-4 text-muted-foreground" />
-            <x-ui.item-content><x-ui.item-title class="text-xs">Registrasi Mitra Industri Baru</x-ui.item-title></x-ui.item-content>
+            <x-ui.item-content><x-ui.item-title class="text-xs">Tinjau Mitra Pending</x-ui.item-title></x-ui.item-content>
             <x-lucide-chevron-right class="ms-auto size-4 text-muted-foreground" />
         </x-ui.item>
 

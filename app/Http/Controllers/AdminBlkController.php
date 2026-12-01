@@ -13,7 +13,6 @@ class AdminBlkController extends Controller
     public function index(): View
     {
         $admins = AdminBlk::with('user:id,email,role')
-            ->withCount(['pelatihan', 'sertifikat'])
             ->latest('id_admin')
             ->paginate(10);
 
@@ -47,7 +46,7 @@ class AdminBlkController extends Controller
 
     public function show(int $id): View
     {
-        $admin = AdminBlk::with(['user', 'peserta', 'pelatihan', 'sertifikat'])->findOrFail($id);
+        $admin = AdminBlk::with(['user'])->findOrFail($id);
 
         return view('admin-blk.show', compact('admin'));
     }

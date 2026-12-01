@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\AdminBlk;
 use App\Models\JadwalPelatihan;
 use App\Models\Peserta;
 use App\Models\Sertifikat;
@@ -19,7 +18,7 @@ class SertifikatFactory extends Factory
 
             'id_peserta' => Peserta::factory(),
 
-            'no_sertifikat' => 'SRT-' . fake()->unique()->numerify('########'),
+            'no_sertifikat' => 'SRT-'.fake()->unique()->numerify('########'),
 
             'tanggal_terbit' => fake()->dateTimeBetween(
                 '-1 year',
@@ -27,8 +26,6 @@ class SertifikatFactory extends Factory
             )->format('Y-m-d'),
 
             'file_sertifikat' => null,
-
-            'id_admin' => AdminBlk::factory(),
         ];
     }
 }

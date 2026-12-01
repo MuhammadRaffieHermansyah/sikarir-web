@@ -198,7 +198,7 @@ class InstrukturController extends Controller
     {
         return [
             'nama.required' => 'Nama instruktur wajib diisi.',
-            'nama.max' => 'Nama instruktur maksimal 150 karakter.',
+            'nama.max' => 'Nama instruktur maksimal 100 karakter.',
             'nama.regex' => 'Nama instruktur hanya boleh berisi huruf, spasi, dan tanda . , - \'.',
             'nama.unique' => 'Nama instruktur sudah terdaftar.',
             'email.required' => 'Email login instruktur wajib diisi.',

@@ -66,7 +66,9 @@
                 : [
                     'label' => 'Status Akun',
                     'items' => [
-                        ['label' => 'Menunggu Verifikasi', 'route' => 'dashboard', 'active' => 'dashboard', 'icon' => 'clock-3'],
+                        $user?->mitra?->ditolak_at
+                            ? ['label' => 'Pengajuan Ditolak', 'route' => 'dashboard', 'active' => 'dashboard', 'icon' => 'circle-x']
+                            : ['label' => 'Menunggu Verifikasi', 'route' => 'dashboard', 'active' => 'dashboard', 'icon' => 'clock-3'],
                     ],
                 ],
         ];
