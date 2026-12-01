@@ -142,10 +142,6 @@
               <span class="font-semibold text-primary">{{ $peserta->jurusan ?? '-' }}</span>
             </div>
 
-            <div>
-              <span class="mb-1 block font-medium text-muted-foreground">Petugas Pendaftar (Admin)</span>
-              <span class="font-semibold text-foreground">{{ $peserta->admin->nama ?? 'System Default' }}</span>
-            </div>
 
             <div class="sm:col-span-2">
               <span class="mb-1 block font-medium text-muted-foreground">Alamat Lengkap Domisili</span>

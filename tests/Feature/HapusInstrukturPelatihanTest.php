@@ -70,7 +70,7 @@ test('katalog API menampilkan instruktur dari jadwal terbaru', function () {
         ->assertJsonMissingPath('data.0.id_instruktur');
 });
 
-test('daftar program pelatihan di web menampilkan instruktur jadwal terbaru', function () {
+test('daftar program pelatihan di web tidak lagi menampilkan kolom instruktur', function () {
     $pelatihan = DaftarPelatihan::factory()->create();
     $instruktur = Instruktur::factory()->create(['nama' => 'Dewi Lestari']);
     JadwalPelatihan::factory()->create([
@@ -80,5 +80,5 @@ test('daftar program pelatihan di web menampilkan instruktur jadwal terbaru', fu
 
     $this->actingAs($this->admin)->get(route('pelatihan.index'))
         ->assertOk()
-        ->assertSee('Dewi Lestari');
+        ->assertDontSee('Dewi Lestari');
 });

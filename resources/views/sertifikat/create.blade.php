@@ -112,19 +112,6 @@
               />
               <x-ui.field-error :messages="$errors->get('tanggal_terbit')" />
             </x-ui.field>
-
-            <x-ui.field data-invalid="{{ $errors->has('id_admin') ? 'true' : 'false' }}">
-              <x-ui.field-label for="id_admin">Admin Penanggung Jawab</x-ui.field-label>
-              <x-ui.select name="id_admin" id="id_admin" native class="w-full">
-                <option value="">-- Pilih Admin --</option>
-                @foreach ($admins as $a)
-                  <option value="{{ $a->id_admin ?? $a->id }}" @selected(old('id_admin') == ($a->id_admin ?? $a->id))>
-                    {{ $a->nama ?? 'Admin #' . ($a->id_admin ?? $a->id) }}
-                  </option>
-                @endforeach
-              </x-ui.select>
-              <x-ui.field-error :messages="$errors->get('id_admin')" />
-            </x-ui.field>
           </div>
 
           <x-ui.field data-invalid="{{ $errors->has('file_sertifikat') ? 'true' : 'false' }}">

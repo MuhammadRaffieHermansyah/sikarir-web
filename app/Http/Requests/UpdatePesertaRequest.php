@@ -18,7 +18,6 @@ class UpdatePesertaRequest extends FormRequest
 
         return [
             'id_user' => ['sometimes', 'exists:users,id', Rule::unique('pesertas', 'id_user')->ignore($id, 'id_peserta')],
-            'id_admin' => 'sometimes|nullable|exists:admin_blks,id_admin',
             'nama' => 'sometimes|nullable|string|max:150',
             'nomor_peserta' => ['sometimes', 'string', 'max:30', Rule::unique('pesertas', 'nomor_peserta')->ignore($id, 'id_peserta')],
             'jenis_kelamin' => 'sometimes|in:Laki-laki,Perempuan',

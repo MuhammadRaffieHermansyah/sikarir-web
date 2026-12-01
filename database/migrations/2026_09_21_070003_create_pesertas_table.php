@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('pesertas', function (Blueprint $table) {
             $table->id('id_peserta');
             $table->foreignId('id_user')->unique()->constrained('users')->cascadeOnDelete();
-            $table->foreignId('id_admin')->nullable()->constrained('admin_blks', 'id_admin')->nullOnDelete();
             $table->string('nama', 150)->nullable();
             $table->string('nomor_peserta', 30)->unique();
             $table->string('jenis_kelamin', 20);
