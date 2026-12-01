@@ -32,22 +32,6 @@
         <x-lucide-arrow-left />
         Kembali
       </x-ui.button>
-
-      <x-ui.button href="{{ route('mitras.edit', $mitra->id_mitra) }}" class="bg-sikarir-lime font-bold text-sikarir-ink hover:bg-[#e5ff83]">
-        <x-lucide-pencil />
-        Edit Data
-      </x-ui.button>
-
-      @unless ($mitra->is_verified)
-        <form action="{{ route('mitras.verify', $mitra) }}" method="POST">
-          @csrf
-          @method('PATCH')
-          <x-ui.button type="submit">
-            <x-lucide-badge-check />
-            Verifikasi Mitra
-          </x-ui.button>
-        </form>
-      @endunless
     </x-slot:actions>
   </x-ui.page-header>
 
@@ -110,17 +94,9 @@
 
         <div class="text-left sm:border-l sm:border-border sm:pl-6 sm:text-right">
           <div class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status Verifikasi</div>
-          @if ($mitra->is_verified)
-            <div class="mt-1 flex items-center gap-1.5 text-xs font-bold text-primary sm:justify-end">
-              <x-lucide-badge-check class="size-4 text-blue-500" />
-              Mitra Terverifikasi
-            </div>
-          @else
-            <div class="mt-1 flex items-center gap-1.5 text-xs font-bold text-amber-600 sm:justify-end">
-              <x-lucide-clock-3 class="size-4" />
-              Menunggu Verifikasi
-            </div>
-          @endif
+          <div class="mt-1 flex sm:justify-end">
+            <x-mitra.status-badge :mitra="$mitra" />
+          </div>
         </div>
       </div>
     </x-ui.card-content>
@@ -128,7 +104,7 @@
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
     <x-ui.stat label="Total Lowongan Magang" :value="count($mitra->lowongan ?? []) . ' Posisi'" icon="briefcase" />
-    <x-ui.stat label="Status Akun" :value="$mitra->is_verified ? 'Terverifikasi' : 'Menunggu Review'" icon="shield-check" />
+    <x-ui.stat label="Status Akun" :value="$mitra->statusVerifikasiLabel()" icon="shield-check" />
     <x-ui.stat label="PIC Penanggung Jawab" :value="$mitra->jabatan_pic ?? 'HRD / PIC Industri'" icon="user-check" />
   </div>
 
@@ -146,11 +122,6 @@
                 <x-ui.card-description>Rincian legalitas dan kontak resmi perusahaan.</x-ui.card-description>
               </div>
             </div>
-
-            <x-ui.button href="{{ route('mitras.edit', $mitra->id_mitra) }}" variant="link" size="sm" class="px-0">
-              <x-lucide-pencil />
-              Edit
-            </x-ui.button>
           </div>
         </x-ui.card-header>
 
@@ -338,31 +309,61 @@
         </x-ui.card-content>
       </x-ui.card>
 
-      <x-ui.card variant="sectioned">
+      <x-ui.card variant="sectioned" id="status-verifikasi">
         <x-ui.card-header class="border-b">
           <x-ui.card-title class="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">
-            <x-lucide-sliders-horizontal class="size-4 text-primary" />
-            Aksi Cepat
+            <x-lucide-shield-check class="size-4 text-primary" />
+            Status Verifikasi
           </x-ui.card-title>
         </x-ui.card-header>
 
-        <x-ui.card-content class="space-y-2.5">
-          <x-ui.button href="{{ route('mitras.edit', $mitra->id_mitra) }}" class="w-full bg-sikarir-lime font-bold text-sikarir-ink hover:bg-[#e5ff83]">
-            <x-lucide-pencil />
-            Edit Data Mitra
-          </x-ui.button>
+        <x-ui.card-content class="space-y-4 text-xs">
+          <div class="space-y-1.5">
+            <x-mitra.status-badge :mitra="$mitra" />
+            @if ($mitra->is_verified && $mitra->verified_at)
+              <p class="text-muted-foreground">
+                Diverifikasi {{ $mitra->verified_at->translatedFormat('d M Y H:i') }}{{ $mitra->verifiedBy ? ' oleh ' . $mitra->verifiedBy->email : '' }}.
+              </p>
+            @elseif ($mitra->ditolak_at)
+              <p class="text-muted-foreground">Ditolak {{ $mitra->ditolak_at->translatedFormat('d M Y H:i') }}.</p>
+              <p class="rounded-md bg-destructive/10 p-2.5 text-destructive">{{ $mitra->alasan_penolakan }}</p>
+            @endif
+          </div>
 
           <form
-            action="{{ route('mitras.destroy', $mitra->id_mitra) }}"
+            action="{{ route('mitras.status', $mitra) }}"
             method="POST"
-            onsubmit="return confirm('Apakah Anda yakin ingin menghapus mitra ini?')"
+            class="space-y-3"
+            x-data="{ status: @js(old('status', $mitra->statusVerifikasi())) }"
           >
             @csrf
-            @method('DELETE')
+            @method('PATCH')
 
-            <x-ui.button type="submit" variant="destructive" class="w-full">
-              <x-lucide-trash-2 />
-              Hapus Mitra
+            <div class="space-y-1.5">
+              <x-ui.label for="status">Ubah status</x-ui.label>
+              <x-ui.select name="status" id="status" native class="w-full" x-model="status">
+                @foreach (\App\Models\Mitra::STATUS_LABEL as $kunci => $label)
+                  <option value="{{ $kunci }}" @selected(old('status', $mitra->statusVerifikasi()) === $kunci)>{{ $label }}</option>
+                @endforeach
+              </x-ui.select>
+              <x-ui.field-error :messages="$errors->get('status')" />
+            </div>
+
+            <div class="space-y-1.5" x-show="status === 'ditolak'" x-cloak>
+              <x-ui.label for="alasan_penolakan">Alasan penolakan</x-ui.label>
+              <x-ui.textarea
+                name="alasan_penolakan"
+                id="alasan_penolakan"
+                rows="3"
+                maxlength="500"
+                placeholder="Contoh: Surat legalitas tidak terbaca, mohon daftar ulang dengan dokumen yang jelas."
+              >{{ old('alasan_penolakan', $mitra->alasan_penolakan) }}</x-ui.textarea>
+              <x-ui.field-error :messages="$errors->get('alasan_penolakan')" />
+            </div>
+
+            <x-ui.button type="submit" class="w-full">
+              <x-lucide-save />
+              Simpan Status
             </x-ui.button>
           </form>
         </x-ui.card-content>

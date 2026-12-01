@@ -20,7 +20,7 @@
     <div class="pointer-events-none absolute -bottom-16 -right-16 size-64 rounded-full bg-sikarir-lime/10 blur-3xl"></div>
   </x-ui.card>
 
-  @if (auth()->user()->role === 'mitra' && ! auth()->user()->mitra?->is_verified)
+  @if (auth()->user()->role === 'mitra' && ! auth()->user()->mitra?->is_verified && ! auth()->user()->mitra?->ditolak_at)
     <x-ui.alert tone="info" class="mt-6">
       <x-lucide-clock-3 />
       <x-ui.alert-title>Verifikasi mitra masih diproses</x-ui.alert-title>
