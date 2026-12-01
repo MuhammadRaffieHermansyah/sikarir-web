@@ -29,19 +29,4 @@ class AdminBlk extends Model
     {
         return $this->belongsTo(User::class, 'id_user');
     }
-
-    public function peserta()
-    {
-        return $this->hasMany(Peserta::class, 'id_admin');
-    }
-
-    public function pelatihan()
-    {
-        return $this->hasMany(DaftarPelatihan::class, 'id_admin');
-    }
-
-    public function sertifikat()
-    {
-        return $this->hasMany(Sertifikat::class, 'id_admin');
-    }
 }

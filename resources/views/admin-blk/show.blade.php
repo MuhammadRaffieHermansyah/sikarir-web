@@ -84,13 +84,6 @@
     </div>
   </x-ui.card>
 
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <x-ui.stat label="Program Pelatihan" :value="count($admin->pelatihan ?? []) . ' Program'" icon="book-open" />
-    <x-ui.stat label="Lowongan Magang" :value="count($admin->lowongan ?? []) . ' Lowongan'" icon="briefcase" />
-    <x-ui.stat label="Peserta Dibina" :value="count($admin->peserta ?? []) . ' Peserta'" icon="users" />
-    <x-ui.stat label="Sertifikat Validasi" :value="count($admin->sertifikat ?? []) . ' Diterbitkan'" icon="award" />
-  </div>
-
   <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
     <div class="space-y-6 lg:col-span-2">
       <x-ui.card variant="sectioned">
@@ -149,83 +142,6 @@
               </span>
             </div>
           </div>
-        </x-ui.card-content>
-      </x-ui.card>
-
-      <x-ui.card variant="sectioned" class="gap-0 overflow-hidden">
-        <x-ui.card-header class="border-b pb-5">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
-                <x-lucide-layers class="size-4" />
-              </span>
-              <div>
-                <x-ui.card-title class="text-base font-bold">Program Pelatihan Dikelola</x-ui.card-title>
-                <x-ui.card-description>Program kejuruan yang berada di bawah wewenang administrator ini.</x-ui.card-description>
-              </div>
-            </div>
-
-            <x-ui.button href="{{ route('pelatihan.index') }}" variant="link" size="sm" class="px-0">
-              Semua Program
-              <x-lucide-arrow-right />
-            </x-ui.button>
-          </div>
-        </x-ui.card-header>
-
-        <x-ui.card-content class="px-0">
-          <x-ui.table>
-            <x-ui.table-header>
-              <x-ui.table-row class="bg-muted/50 hover:bg-muted/50">
-                <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nama Program</x-ui.table-head>
-                <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Durasi</x-ui.table-head>
-                <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kuota Peserta</x-ui.table-head>
-                <x-ui.table-head class="px-4 text-end text-xs font-semibold uppercase tracking-wide text-muted-foreground">Aksi</x-ui.table-head>
-              </x-ui.table-row>
-            </x-ui.table-header>
-
-            <x-ui.table-body>
-              @forelse ($admin->pelatihan ?? [] as $pelatihan)
-                <x-ui.table-row>
-                  <x-ui.table-cell class="px-4 py-3 font-bold text-foreground">
-                    {{ $pelatihan->nama_pelatihan }}
-                  </x-ui.table-cell>
-
-                  <x-ui.table-cell class="px-4 py-3 text-muted-foreground">
-                    {{ $pelatihan->durasi_label ?? '-' }}
-                  </x-ui.table-cell>
-
-                  <x-ui.table-cell class="px-4 py-3">
-                    <x-ui.badge tone="success">{{ $pelatihan->kuota }} Kuota</x-ui.badge>
-                  </x-ui.table-cell>
-
-                  <x-ui.table-cell class="px-4 py-3">
-                    <div class="flex justify-end">
-                      <x-ui.button href="{{ route('pelatihan.show', $pelatihan->id_pelatihan) }}" variant="link" size="sm">
-                        Detail
-                        <x-lucide-chevron-right />
-                      </x-ui.button>
-                    </div>
-                  </x-ui.table-cell>
-                </x-ui.table-row>
-              @empty
-                <x-ui.table-row class="hover:bg-transparent">
-                  <x-ui.table-cell colspan="4" class="p-0">
-                    <x-ui.empty class="border-0">
-                      <x-ui.empty-header>
-                        <x-ui.empty-media variant="icon">
-                          <x-lucide-layers />
-                        </x-ui.empty-media>
-                        <x-ui.empty-title class="text-base">Belum Ada Program Pelatihan</x-ui.empty-title>
-                        <x-ui.empty-description>
-                          Belum ada program pelatihan yang ditautkan ke administrator ini.
-                        </x-ui.empty-description>
-                      </x-ui.empty-header>
-                    </x-ui.empty>
-                  </x-ui.table-cell>
-                </x-ui.table-row>
-              @endforelse
-            </x-ui.table-body>
-          </x-ui.table>
         </x-ui.card-content>
       </x-ui.card>
     </div>

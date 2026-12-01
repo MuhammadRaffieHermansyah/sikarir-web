@@ -20,9 +20,7 @@ class PesertaFactory extends Factory
         return [
             'id_user' => User::factory()->peserta(),
 
-            'id_admin' => null,
-
-            'nomor_peserta' => 'PST-' . fake()->unique()->numerify('######'),
+            'nomor_peserta' => 'PST-'.fake()->unique()->numerify('######'),
 
             'jenis_kelamin' => $jenisKelamin,
 

@@ -173,7 +173,6 @@ class PesertaController extends Controller
                 required: ['id_user', 'nomor_peserta', 'jenis_kelamin'],
                 properties: [
                     new OA\Property(property: 'id_user', type: 'integer'),
-                    new OA\Property(property: 'id_admin', type: 'integer'),
                     new OA\Property(property: 'nomor_peserta', type: 'string'),
                     new OA\Property(property: 'jenis_kelamin', type: 'string', enum: ['Laki-laki', 'Perempuan']),
                     new OA\Property(property: 'nomor_kk', type: 'string'),
@@ -235,7 +234,6 @@ class PesertaController extends Controller
             content: new OA\JsonContent(
                 properties: [
                     new OA\Property(property: 'id_user', type: 'integer'),
-                    new OA\Property(property: 'id_admin', type: 'integer'),
                     new OA\Property(property: 'nomor_peserta', type: 'string'),
                     new OA\Property(property: 'jenis_kelamin', type: 'string', enum: ['Laki-laki', 'Perempuan']),
                     new OA\Property(property: 'nomor_kk', type: 'string'),
@@ -285,6 +283,6 @@ class PesertaController extends Controller
 
     protected function relations(): array
     {
-        return ['user', 'admin'];
+        return ['user'];
     }
 }

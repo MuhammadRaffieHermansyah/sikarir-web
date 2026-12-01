@@ -12,7 +12,7 @@ class DaftarPelatihanController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = DaftarPelatihan::with(['jadwalTerbaru.instruktur:id,nama', 'durasi']);
+        $query = DaftarPelatihan::with(['durasi']);
 
         // Filter Pencarian Keyword (Nama Pelatihan atau Deskripsi)
         if ($request->filled('search')) {
@@ -61,7 +61,6 @@ class DaftarPelatihanController extends Controller
         if ($request->hasFile('gambar')) {
             $validated['gambar'] = $this->storeImage($request->file('gambar'), 'pelatihan', 1280, 1280, 640);
         }
-        $validated['id_admin'] = $request->user()->adminBlk?->id_admin;
         DaftarPelatihan::create($validated);
 
         return redirect()->route('pelatihan.index')->with('success', 'Program kejuruan pelatihan vokasi berhasil ditambahkan.');
@@ -69,7 +68,7 @@ class DaftarPelatihanController extends Controller
 
     public function show(int $id): View
     {
-        $pelatihan = DaftarPelatihan::with(['admin.user', 'durasi', 'jadwal.instruktur.bidangKeahlian', 'jadwal.ruanganWorkshop', 'jadwal.kelas.peserta.user'])->findOrFail($id);
+        $pelatihan = DaftarPelatihan::with(['durasi', 'jadwal.ruanganWorkshop', 'jadwal.kelas.peserta.user'])->findOrFail($id);
 
         return view('pelatihan.show', compact('pelatihan'));
     }
