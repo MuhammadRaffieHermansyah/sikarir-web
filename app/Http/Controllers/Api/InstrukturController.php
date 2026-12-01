@@ -155,7 +155,6 @@ class InstrukturController extends Controller
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'nomor_wa' => ['nullable', 'regex:/^[0-9]{8,15}$/'],
-            'keahlian' => ['nullable', 'string', 'max:200'],
             'foto' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'nama.required' => 'Nama wajib diisi.',
@@ -172,7 +171,6 @@ class InstrukturController extends Controller
             $instruktur->update([
                 'nama' => $data['nama'],
                 'nomor_wa' => $data['nomor_wa'] ?? null,
-                'keahlian' => $data['keahlian'] ?? null,
             ]);
         });
 
@@ -207,7 +205,6 @@ class InstrukturController extends Controller
             'email' => $user?->email,
             'nomor_wa' => $instruktur->nomor_wa,
             'bidang_keahlian' => $instruktur->bidangKeahlian()->pluck('nama')->all(),
-            'keahlian' => $instruktur->keahlian,
             'foto' => $user?->foto,
         ];
     }

@@ -20,7 +20,6 @@ class Instruktur extends Model
         'id_user',
         'nama',
         'nomor_wa',
-        'keahlian',
     ];
 
     public function jadwal()

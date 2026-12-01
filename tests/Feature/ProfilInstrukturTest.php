@@ -32,10 +32,9 @@ test('instruktur mengubah profil, nama akun ikut berubah, email dan role diabaik
     $this->postJson('/api/instruktur/me', [
         'nama' => 'Budi Santoso',
         'nomor_wa' => '08123456789',
-        'keahlian' => 'HTML, CSS, Laravel',
         'email' => 'lain@example.com',
         'role' => 'admin_blk',
-    ])->assertOk()->assertJsonPath('data.nama', 'Budi Santoso')->assertJsonPath('data.keahlian', 'HTML, CSS, Laravel');
+    ])->assertOk()->assertJsonPath('data.nama', 'Budi Santoso')->assertJsonMissingPath('data.keahlian');
 
     $this->user->refresh();
     expect($this->user->name)->toBe('Budi Santoso')
