@@ -9,7 +9,7 @@ $navLinks = [
     ['label' => 'Instruktur', 'route' => 'instruktur.index', 'active' => 'instruktur.*', 'roles' => ['admin_blk']],
     ['label' => 'Jadwal', 'route' => 'jadwal-pelatihan.index', 'active' => 'jadwal-pelatihan.*', 'roles' => ['admin_blk']],
     ['label' => 'Kelas', 'route' => 'kelas-pelatihan.index', 'active' => 'kelas-pelatihan.*', 'roles' => ['admin_blk']],
-    ['label' => 'Absensi', 'route' => 'absen.index', 'active' => 'absen.*', 'roles' => ['admin_blk', 'peserta']],
+    ['label' => 'Rekap Absensi', 'route' => 'absen.rekap', 'active' => 'absen.*', 'roles' => ['admin_blk']],
     ['label' => 'Sertifikat', 'route' => 'sertifikat.index', 'active' => 'sertifikat.*', 'roles' => ['admin_blk', 'peserta']],
 ];
 

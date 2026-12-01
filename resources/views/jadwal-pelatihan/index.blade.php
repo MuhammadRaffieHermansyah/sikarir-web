@@ -60,7 +60,14 @@
           :action="route('jadwal-pelatihan.index')"
           search-placeholder="Cari kejuruan, instruktur..."
           :status-options="['tersedia' => 'Tersedia', 'berlangsung' => 'Berlangsung', 'selesai' => 'Selesai']"
-        />
+        >
+          <x-ui.select name="id_angkatan" native class="w-full sm:w-auto" aria-label="Filter angkatan">
+            <option value="">Semua Angkatan</option>
+            @foreach ($angkatans as $angkatan)
+              <option value="{{ $angkatan->id_angkatan }}" @selected((string) request('id_angkatan') === (string) $angkatan->id_angkatan)>{{ $angkatan->nama }}</option>
+            @endforeach
+          </x-ui.select>
+        </x-search-filter>
       </div>
     </x-ui.card-header>
 
@@ -90,7 +97,7 @@
                   {{ $jadwal->pelatihan->nama_pelatihan ?? 'Kejuruan Tidak Ditemukan' }}
                 </div>
                 <div class="text-xs text-muted-foreground">
-                  Kuota Maks: {{ $jadwal->pelatihan->kuota ?? '16' }} Siswa
+                  {{ $jadwal->angkatan->nama ?? 'Tanpa angkatan' }} · Kuota Maks: {{ $jadwal->pelatihan->kuota ?? '16' }} Siswa
                 </div>
               </x-ui.table-cell>
 
@@ -198,7 +205,7 @@
                     </x-ui.empty-description>
                   </x-ui.empty-header>
 
-                  @if (request('search') || request('status'))
+                  @if (request('search') || request('status') || request('id_angkatan'))
                     <x-ui.button href="{{ route('jadwal-pelatihan.index') }}" variant="outline" size="sm">
                       <x-lucide-rotate-ccw />
                       Reset Filter Pencarian

@@ -15,6 +15,7 @@ class UpdateJadwalPelatihanRequest extends FormRequest
     {
         return [
             'id_pelatihan' => 'sometimes|required|exists:daftar_pelatihan,id_pelatihan',
+            'id_angkatan' => 'sometimes|required|exists:angkatan,id_angkatan',
             'tanggal_mulai' => 'sometimes|required|date',
             'tanggal_selesai' => 'sometimes|required|date|after_or_equal:tanggal_mulai',
             'jam_mulai' => 'nullable|date_format:H:i',

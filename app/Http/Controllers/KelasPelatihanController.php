@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Angkatan;
 use App\Models\JadwalPelatihan;
 use App\Models\KelasPelatihan;
 use App\Models\Peserta;
@@ -12,24 +13,37 @@ use Illuminate\View\View;
 
 class KelasPelatihanController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $kelas = KelasPelatihan::with(['peserta.user', 'jadwal.pelatihan'])
+        $kelas = KelasPelatihan::with(['peserta.user', 'jadwal.pelatihan', 'jadwal.angkatan', 'jadwal.instruktur'])
+            ->when($request->filled('id_angkatan'), fn ($query) => $query->whereHas(
+                'jadwal',
+                fn ($jadwal) => $jadwal->where('id_angkatan', $request->integer('id_angkatan'))
+            ))
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $like = $this->likePattern($request->string('search')->toString());
+                $query->where(fn ($q) => $q
+                    ->whereHas('peserta', fn ($peserta) => $peserta->where('nama', 'like', $like))
+                    ->orWhereHas('jadwal.pelatihan', fn ($pelatihan) => $pelatihan->where('nama_pelatihan', 'like', $like)));
+            })
             ->latest('id_kelas')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
+
+        $angkatans = Angkatan::orderByDesc('tahun')->orderBy('nama')->get(['id_angkatan', 'nama']);
 
         $jumlahPerStatus = KelasPelatihan::query()
             ->selectRaw('status, count(*) as jumlah')
             ->groupBy('status')
             ->pluck('jumlah', 'status');
 
-        return view('kelas-pelatihan.index', compact('kelas', 'jumlahPerStatus'));
+        return view('kelas-pelatihan.index', compact('kelas', 'jumlahPerStatus', 'angkatans'));
     }
 
     public function create(): View
     {
         $pesertas = Peserta::with('user')->orderBy('nomor_peserta')->get();
-        $jadwals = JadwalPelatihan::with('pelatihan')->orderBy('id_jadwal', 'desc')->get();
+        $jadwals = JadwalPelatihan::with(['pelatihan', 'angkatan'])->orderBy('id_jadwal', 'desc')->get();
 
         return view('kelas-pelatihan.create', compact('pesertas', 'jadwals'));
     }
@@ -81,7 +95,7 @@ class KelasPelatihanController extends Controller
 
     public function show(int $id): View
     {
-        $kelas = KelasPelatihan::with(['peserta.user', 'jadwal.pelatihan', 'peserta.absensi', 'peserta.sertifikat'])->findOrFail($id);
+        $kelas = KelasPelatihan::with(['peserta.user', 'jadwal.pelatihan', 'jadwal.angkatan', 'peserta.absensi', 'peserta.sertifikat'])->findOrFail($id);
 
         return view('kelas-pelatihan.show', compact('kelas'));
     }
@@ -90,7 +104,7 @@ class KelasPelatihanController extends Controller
     {
         $kelas = KelasPelatihan::findOrFail($id);
         $pesertas = Peserta::with('user')->get();
-        $jadwals = JadwalPelatihan::with('pelatihan')->get();
+        $jadwals = JadwalPelatihan::with(['pelatihan', 'angkatan'])->get();
 
         return view('kelas-pelatihan.edit', compact('kelas', 'pesertas', 'jadwals'));
     }

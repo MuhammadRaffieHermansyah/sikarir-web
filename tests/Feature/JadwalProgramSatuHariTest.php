@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Angkatan;
 use App\Models\DaftarPelatihan;
 use App\Models\Instruktur;
 use App\Models\JadwalPelatihan;
@@ -16,6 +17,7 @@ function jadwalSatuHari(array $ubah = []): array
 
     return [
         'id_pelatihan' => DaftarPelatihan::factory()->create()->id_pelatihan,
+        'id_angkatan' => Angkatan::factory()->create()->id_angkatan,
         'tanggal_mulai' => $mulai,
         'tanggal_selesai' => $mulai,
         'jam_mulai' => '08:00',

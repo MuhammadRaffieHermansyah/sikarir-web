@@ -15,6 +15,7 @@ class StoreJadwalPelatihanRequest extends FormRequest
     {
         return [
             'id_pelatihan' => 'required|exists:daftar_pelatihan,id_pelatihan',
+            'id_angkatan' => 'required|exists:angkatan,id_angkatan',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
             'jam_mulai' => 'nullable|date_format:H:i',

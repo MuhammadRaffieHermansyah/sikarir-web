@@ -52,6 +52,7 @@
                     <x-ui.badge variant="secondary" class="font-mono">
                     Batch: #JDW-{{ str_pad((string) $jadwal->id_jadwal, 3, '0', STR_PAD_LEFT) }}
                     </x-ui.badge>
+                    <x-ui.badge tone="success">{{ $jadwal->angkatan->nama ?? 'Tanpa angkatan' }}</x-ui.badge>
                 </div>
 
                 <div class="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
@@ -227,7 +228,7 @@
         </x-ui.card-header>
 
         <x-ui.card-content class="space-y-2.5">
-          <x-ui.button href="{{ route('absen.index') }}" class="w-full bg-sikarir-lime font-bold text-sikarir-ink hover:bg-[#e5ff83]">
+          <x-ui.button href="{{ route('absen.rekap', ['id_jadwal' => $jadwal->id_jadwal]) }}" class="w-full bg-sikarir-lime font-bold text-sikarir-ink hover:bg-[#e5ff83]">
             <x-lucide-check-square />
             Rekap Presensi Siswa
           </x-ui.button>

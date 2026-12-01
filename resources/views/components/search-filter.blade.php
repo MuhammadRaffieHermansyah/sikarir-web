@@ -24,6 +24,8 @@
                 @endforeach
             </x-ui.select>
         @endif
+
+        {{ $slot }}
     </div>
 
     <div class="flex w-full shrink-0 items-center gap-1.5 sm:w-auto">
@@ -32,7 +34,7 @@
             <span>Cari</span>
         </x-ui.button>
 
-        @if (request('search') || request($statusName))
+        @if (collect(request()->except('page'))->filter(fn ($nilai) => filled($nilai))->isNotEmpty())
             <x-ui.button variant="outline" size="icon-sm" href="{{ $action }}" aria-label="Reset filter" title="Reset Filter">
                 <x-lucide-rotate-ccw />
             </x-ui.button>

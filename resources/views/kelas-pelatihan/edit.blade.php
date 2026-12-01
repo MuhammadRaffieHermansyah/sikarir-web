@@ -91,7 +91,7 @@
             <x-ui.select name="id_jadwal" id="id_jadwal" native class="w-full" required>
               @foreach ($jadwals as $jadwal)
                 <option value="{{ $jadwal->id_jadwal }}" @selected(old('id_jadwal', $kelas->id_jadwal) == $jadwal->id_jadwal)>
-                  {{ $jadwal->pelatihan->nama_pelatihan ?? 'Pelatihan' }} - [Batch: #JDW-{{ str_pad((string) $jadwal->id_jadwal, 3, '0', STR_PAD_LEFT) }}]
+                  {{ $jadwal->pelatihan->nama_pelatihan ?? 'Pelatihan' }} · {{ $jadwal->angkatan->nama ?? 'Tanpa angkatan' }} - [Batch: #JDW-{{ str_pad((string) $jadwal->id_jadwal, 3, '0', STR_PAD_LEFT) }}]
                 </option>
               @endforeach
             </x-ui.select>

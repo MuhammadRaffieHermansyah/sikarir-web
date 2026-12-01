@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\RekapKehadiran;
+use App\Models\Angkatan;
 use App\Models\DaftarPelatihan;
 use App\Models\DurasiPelatihan;
 use Illuminate\Http\RedirectResponse;
@@ -10,6 +12,8 @@ use Illuminate\View\View;
 
 class DaftarPelatihanController extends Controller
 {
+    use RekapKehadiran;
+
     public function index(Request $request): View
     {
         $query = DaftarPelatihan::with(['durasi']);
@@ -66,11 +70,26 @@ class DaftarPelatihanController extends Controller
         return redirect()->route('pelatihan.index')->with('success', 'Program kejuruan pelatihan vokasi berhasil ditambahkan.');
     }
 
-    public function show(int $id): View
+    public function show(Request $request, int $id): View
     {
-        $pelatihan = DaftarPelatihan::with(['durasi', 'jadwal.ruanganWorkshop', 'jadwal.kelas.peserta.user'])->findOrFail($id);
+        $pelatihan = DaftarPelatihan::with(['durasi', 'jadwal.angkatan', 'jadwal.ruanganWorkshop', 'jadwal.kelas.peserta.user'])->findOrFail($id);
 
-        return view('pelatihan.show', compact('pelatihan'));
+        // Rekap absensi per program hanya untuk admin BLK, dengan filter angkatan.
+        $rekap = [];
+        if ($request->user()?->role === 'admin_blk') {
+            $idAngkatan = $request->validate([
+                'id_angkatan' => 'nullable|integer|exists:angkatan,id_angkatan',
+            ])['id_angkatan'] ?? null;
+
+            $rekap = $this->buildRekap(['id_pelatihan' => $pelatihan->id_pelatihan, 'id_angkatan' => $idAngkatan]) + [
+                'angkatanProgram' => Angkatan::whereIn('id_angkatan', $pelatihan->jadwal->pluck('id_angkatan'))
+                    ->orderByDesc('tahun')
+                    ->orderBy('nama')
+                    ->get(['id_angkatan', 'nama']),
+            ];
+        }
+
+        return view('pelatihan.show', compact('pelatihan') + $rekap);
     }
 
     public function edit(int $id): View

@@ -101,6 +101,7 @@
           <x-ui.table>
             <x-ui.table-header>
               <x-ui.table-row class="bg-muted/50 hover:bg-muted/50">
+                <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Angkatan</x-ui.table-head>
                 <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ruangan</x-ui.table-head>
                 <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Hari & Jam</x-ui.table-head>
                 <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Peserta Terdaftar</x-ui.table-head>
@@ -117,6 +118,7 @@
                       : ($ruangan ?: '-');
                 @endphp
                 <x-ui.table-row>
+                  <x-ui.table-cell class="px-4 py-3 font-semibold text-foreground">{{ $jadwal->angkatan->nama ?? '-' }}</x-ui.table-cell>
                   <x-ui.table-cell class="px-4 py-3 font-medium text-muted-foreground">{{ $namaRuangan }}</x-ui.table-cell>
                   <x-ui.table-cell class="px-4 py-3 font-medium text-muted-foreground">
                     {{ $jadwal->hari ?? '-' }} <span class="text-muted-foreground/70">({{ $jadwal->jam ?? '-' }})</span>
@@ -138,7 +140,7 @@
                 </x-ui.table-row>
               @empty
                 <x-ui.table-row class="hover:bg-transparent">
-                  <x-ui.table-cell colspan="4" class="p-0">
+                  <x-ui.table-cell colspan="5" class="p-0">
                     <x-ui.empty class="border-0">
                       <x-ui.empty-header>
                         <x-ui.empty-media variant="icon">
@@ -157,6 +159,102 @@
           </x-ui.table>
         </x-ui.card-content>
       </x-ui.card>
+
+      @isset($rekapPeserta)
+      <x-ui.card variant="sectioned" class="gap-0 overflow-hidden" id="rekap-absensi">
+        <x-ui.card-header class="border-b pb-5">
+          <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex items-center gap-3">
+              <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
+                <x-lucide-clipboard-list class="size-4" />
+              </span>
+              <div>
+                <x-ui.card-title class="text-base font-bold">Rekap Absensi Program</x-ui.card-title>
+                <x-ui.card-description>
+                  {{ $rekapPeserta->count() }} peserta &middot; tingkat hadir {{ $persenHadir }}% &middot; syarat lulus 80%.
+                </x-ui.card-description>
+              </div>
+            </div>
+
+            @php
+              $parameterRekap = array_filter(['id_pelatihan' => $pelatihan->id_pelatihan, 'id_angkatan' => request('id_angkatan')]);
+            @endphp
+
+            <div class="flex flex-wrap items-center gap-2">
+              <form method="GET" action="{{ route('pelatihan.show', $pelatihan->id_pelatihan) }}#rekap-absensi" class="flex items-center gap-2">
+                <x-ui.select name="id_angkatan" native class="w-full sm:w-48" aria-label="Filter angkatan" onchange="this.form.submit()">
+                  <option value="">Semua Angkatan</option>
+                  @foreach ($angkatanProgram as $angkatan)
+                    <option value="{{ $angkatan->id_angkatan }}" @selected((string) request('id_angkatan') === (string) $angkatan->id_angkatan)>{{ $angkatan->nama }}</option>
+                  @endforeach
+                </x-ui.select>
+                <noscript><x-ui.button type="submit" size="sm">Terapkan</x-ui.button></noscript>
+              </form>
+
+              <x-ui.button href="{{ route('absen.export', $parameterRekap) }}" variant="outline" size="sm">
+                <x-lucide-download />
+                Excel
+              </x-ui.button>
+              <x-ui.button href="{{ route('absen.cetak', $parameterRekap) }}" target="_blank" variant="outline" size="sm">
+                <x-lucide-printer />
+                Cetak
+              </x-ui.button>
+            </div>
+          </div>
+        </x-ui.card-header>
+
+        <x-ui.card-content class="px-0">
+          <x-ui.table>
+            <x-ui.table-header>
+              <x-ui.table-row class="bg-muted/50 hover:bg-muted/50">
+                <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Peserta</x-ui.table-head>
+                <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Angkatan</x-ui.table-head>
+                <x-ui.table-head class="px-2 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">Hadir</x-ui.table-head>
+                <x-ui.table-head class="px-2 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">Izin</x-ui.table-head>
+                <x-ui.table-head class="px-2 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sakit</x-ui.table-head>
+                <x-ui.table-head class="px-2 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">Alpha</x-ui.table-head>
+                <x-ui.table-head class="px-2 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sesi</x-ui.table-head>
+                <x-ui.table-head class="px-4 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">% Hadir</x-ui.table-head>
+              </x-ui.table-row>
+            </x-ui.table-header>
+
+            <x-ui.table-body>
+              @forelse ($rekapPeserta as $rp)
+                <x-ui.table-row>
+                  <x-ui.table-cell class="px-4 py-3">
+                    <span class="block text-xs font-bold text-foreground">{{ $rp->peserta->nama ?? '-' }}</span>
+                    <span class="text-xs text-muted-foreground">{{ $rp->peserta->nomor_peserta ?? '-' }}</span>
+                  </x-ui.table-cell>
+                  <x-ui.table-cell class="px-4 py-3 text-xs text-muted-foreground">{{ $rp->jadwal->angkatan->nama ?? '-' }}</x-ui.table-cell>
+                  <x-ui.table-cell class="px-2 py-3 text-center font-bold text-primary">{{ $rp->hadir }}</x-ui.table-cell>
+                  <x-ui.table-cell class="px-2 py-3 text-center text-amber-600">{{ $rp->izin }}</x-ui.table-cell>
+                  <x-ui.table-cell class="px-2 py-3 text-center text-sky-600">{{ $rp->sakit }}</x-ui.table-cell>
+                  <x-ui.table-cell class="px-2 py-3 text-center text-destructive">{{ $rp->alpha }}</x-ui.table-cell>
+                  <x-ui.table-cell class="px-2 py-3 text-center font-semibold">{{ $rp->total }}</x-ui.table-cell>
+                  <x-ui.table-cell class="px-4 py-3 text-center">
+                    <x-ui.badge :tone="$rp->persentase >= 80 ? 'success' : 'warning'">{{ $rp->persentase }}%</x-ui.badge>
+                  </x-ui.table-cell>
+                </x-ui.table-row>
+              @empty
+                <x-ui.table-row class="hover:bg-transparent">
+                  <x-ui.table-cell colspan="8" class="p-0">
+                    <x-ui.empty class="border-0">
+                      <x-ui.empty-header>
+                        <x-ui.empty-media variant="icon">
+                          <x-lucide-inbox />
+                        </x-ui.empty-media>
+                        <x-ui.empty-title class="text-base">Belum Ada Data Absensi</x-ui.empty-title>
+                        <x-ui.empty-description>Belum ada presensi peserta yang tercatat untuk filter ini.</x-ui.empty-description>
+                      </x-ui.empty-header>
+                    </x-ui.empty>
+                  </x-ui.table-cell>
+                </x-ui.table-row>
+              @endforelse
+            </x-ui.table-body>
+          </x-ui.table>
+        </x-ui.card-content>
+      </x-ui.card>
+      @endisset
     </div>
 
     <div class="space-y-6">
