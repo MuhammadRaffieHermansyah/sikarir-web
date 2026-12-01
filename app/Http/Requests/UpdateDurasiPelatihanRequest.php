@@ -12,12 +12,12 @@ class UpdateDurasiPelatihanRequest extends StoreDurasiPelatihanRequest
 
         return [
             'hari' => [
-                'sometimes', 'integer', 'min:1', 'max:366',
+                'sometimes', 'integer', 'min:1', 'max:265',
                 Rule::unique('durasi_pelatihan')
                     ->where(fn ($query) => $query->where('jam', $this->jam))
                     ->ignore($id),
             ],
-            'jam' => 'sometimes|integer|min:1|max:8760',
+            'jam' => 'sometimes|integer|min:1|max:2120',
         ];
     }
 }
