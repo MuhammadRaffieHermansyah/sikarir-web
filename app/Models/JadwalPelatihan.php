@@ -16,7 +16,7 @@ class JadwalPelatihan extends Model
 
     /** Kolom yang menentukan bentrok ruangan atau instruktur. */
     private const KOLOM_BENTROK = [
-        'tanggal_mulai', 'tanggal_selesai', 'jam_mulai', 'jam_selesai',
+        'id_pelatihan', 'tanggal_mulai', 'tanggal_selesai', 'jam_mulai', 'jam_selesai',
         'id_ruangan_workshop', 'id_instruktur', 'status',
     ];
 
@@ -148,8 +148,10 @@ class JadwalPelatihan extends Model
 
     /**
      * Tolak jadwal yang memakai ruangan atau instruktur yang sama dengan jadwal lain
-     * pada rentang tanggal dan jam yang beririsan. Jadwal berstatus selesai diabaikan.
-     * Jam kosong dianggap sepanjang hari.
+     * pada rentang tanggal dan jam yang beririsan. Program pelatihan yang sama juga
+     * tidak boleh punya dua jadwal dengan rentang tanggal beririsan (berapa pun jamnya):
+     * jadwal baru baru bisa dimulai setelah jadwal sebelumnya berakhir.
+     * Jadwal berstatus selesai diabaikan. Jam kosong dianggap sepanjang hari.
      *
      * @param  array<string, mixed>  $data
      *
@@ -169,6 +171,32 @@ class JadwalPelatihan extends Model
         ];
 
         $pesan = [];
+
+        if (! empty($data['id_pelatihan'])) {
+            $programSama = static::query()
+                ->with('pelatihan:id_pelatihan,nama_pelatihan')
+                ->where('id_pelatihan', $data['id_pelatihan'])
+                ->where('status', '!=', 'selesai')
+                ->when($kecuali, fn (Builder $query) => $query->whereKeyNot($kecuali->getKey()))
+                ->beririsanDengan(
+                    Carbon::parse($data['tanggal_mulai'])->toDateString(),
+                    Carbon::parse($data['tanggal_selesai'])->toDateString(),
+                    null,
+                    null,
+                )
+                ->orderBy('tanggal_mulai')
+                ->first();
+
+            if ($programSama !== null) {
+                $pesan['id_pelatihan'] = sprintf(
+                    'Program "%s" masih punya jadwal yang belum berakhir (%s – %s). Jadwal baru untuk program ini baru bisa dimulai setelah %s.',
+                    $programSama->pelatihan?->nama_pelatihan ?? 'ini',
+                    $programSama->tanggal_mulai->translatedFormat('d M Y'),
+                    $programSama->tanggal_selesai->translatedFormat('d M Y'),
+                    $programSama->tanggal_selesai->translatedFormat('d M Y'),
+                );
+            }
+        }
 
         foreach ($periksa as $kolom => $label) {
             if (empty($data[$kolom])) {
