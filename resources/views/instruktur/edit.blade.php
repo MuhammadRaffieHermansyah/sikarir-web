@@ -5,7 +5,7 @@
 @section('content')
   <x-ui.page-header
     title="Perbarui Instruktur"
-    description="Ubah nama instruktur dan bidang keahlian yang dimiliki."
+    description="Ubah data, email login, dan bidang keahlian instruktur."
   >
     <x-slot:breadcrumb>
       <x-ui.breadcrumb>
@@ -103,6 +103,36 @@
                 <a href="{{ route('bidang-keahlian.create') }}" class="font-semibold text-primary hover:underline">Kelola master bidang keahlian</a>
               </x-ui.field-description>
               <x-ui.field-error :messages="$errors->get('bidang_keahlian')" />
+            </x-ui.field>
+            <x-ui.field data-invalid="{{ $errors->has('email') ? 'true' : 'false' }}">
+              <x-ui.field-label for="email">Email Login <span class="text-destructive">*</span></x-ui.field-label>
+              <x-ui.input
+                id="email"
+                name="email"
+                type="email"
+                :value="old('email', $instruktur->user?->email)"
+                maxlength="255"
+                placeholder="Contoh: bambang@sikarir.com"
+                autocomplete="off"
+                required
+              />
+              <x-ui.field-description>{{ $instruktur->user ? 'Email untuk login di aplikasi siKarir.' : 'Instruktur ini belum punya akun. Mengisi email akan membuat akun login dengan sandi sementara.' }}</x-ui.field-description>
+              <x-ui.field-error :messages="$errors->get('email')" />
+            </x-ui.field>
+
+            <x-ui.field data-invalid="{{ $errors->has('nomor_wa') ? 'true' : 'false' }}">
+              <x-ui.field-label for="nomor_wa">Nomor WhatsApp</x-ui.field-label>
+              <x-ui.input
+                id="nomor_wa"
+                name="nomor_wa"
+                type="tel"
+                inputmode="numeric"
+                :value="old('nomor_wa', $instruktur->nomor_wa)"
+                maxlength="15"
+                placeholder="Contoh: 081234567890"
+              />
+              <x-ui.field-description>Opsional. Hanya angka, 8–15 digit.</x-ui.field-description>
+              <x-ui.field-error :messages="$errors->get('nomor_wa')" />
             </x-ui.field>
           </div>
         </x-ui.card-content>
