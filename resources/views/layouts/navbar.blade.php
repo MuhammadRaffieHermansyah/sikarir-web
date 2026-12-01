@@ -54,6 +54,8 @@ $navLinks = [
                 @endguest
             </div>
 
+            <x-theme-toggle class="rounded-full" />
+
             <x-ui.button id="menuToggle" variant="outline" size="icon" class="lg:hidden" aria-label="Buka menu" aria-controls="mobileMenu" aria-expanded="false">
                 <span id="iconMenu"><x-lucide-menu class="size-5" /></span>
                 <span id="iconClose" class="hidden"><x-lucide-x class="size-5" /></span>
