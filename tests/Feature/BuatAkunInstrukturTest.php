@@ -16,7 +16,7 @@ function dataInstrukturBaru(array $ubah = []): array
         'nama' => 'Rina Kartika',
         'email' => 'rina@sikarir.test',
         'nomor_wa' => '081234567890',
-        'bidang_keahlian' => 'Tata Boga',
+        'bidang_keahlian' => [BidangKeahlian::where('nama', 'Tata Boga')->value('id')],
         ...$ubah,
     ];
 }
@@ -72,7 +72,7 @@ test('email instruktur wajib, valid, dan belum dipakai akun lain', function () {
 
 test('admin bisa mengubah email dan nomor WA instruktur', function () {
     $user = User::factory()->create(['role' => 'instruktur', 'email' => 'lama@sikarir.test']);
-    $instruktur = Instruktur::factory()->create(['id_user' => $user->id, 'bidang_keahlian' => 'Tata Boga']);
+    $instruktur = Instruktur::factory()->denganBidang('Tata Boga')->create(['id_user' => $user->id]);
 
     $this->actingAs($this->admin)
         ->put(route('instruktur.update', $instruktur->id), dataInstrukturBaru(['email' => 'baru@sikarir.test', 'nomor_wa' => '089876543210']))
@@ -84,7 +84,7 @@ test('admin bisa mengubah email dan nomor WA instruktur', function () {
 });
 
 test('instruktur lama tanpa akun mendapat akun saat admin mengisi email', function () {
-    $instruktur = Instruktur::factory()->create(['bidang_keahlian' => 'Tata Boga']);
+    $instruktur = Instruktur::factory()->denganBidang('Tata Boga')->create();
 
     $this->actingAs($this->admin)
         ->put(route('instruktur.update', $instruktur->id), dataInstrukturBaru(['nama' => $instruktur->nama, 'email' => '']))

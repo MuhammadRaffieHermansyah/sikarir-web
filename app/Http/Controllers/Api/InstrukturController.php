@@ -41,7 +41,7 @@ class InstrukturController extends Controller
                 required: ['nama', 'bidang_keahlian'],
                 properties: [
                     new OA\Property(property: 'nama', type: 'string', description: 'Nama instruktur'),
-                    new OA\Property(property: 'bidang_keahlian', type: 'string', description: 'Bidang keahlian instruktur'),
+                    new OA\Property(property: 'bidang_keahlian', type: 'array', items: new OA\Items(type: 'integer'), description: 'ID bidang keahlian (1–3), urut dari bidang utama'),
                 ]
             )
         ),
@@ -52,7 +52,13 @@ class InstrukturController extends Controller
     )]
     public function store(StoreInstrukturRequest $request): JsonResponse
     {
-        $instruktur = Instruktur::create($request->validated());
+        $data = $request->validated();
+        $instruktur = DB::transaction(function () use ($data): Instruktur {
+            $instruktur = Instruktur::create(collect($data)->except('bidang_keahlian')->all());
+            $instruktur->simpanBidangKeahlian($data['bidang_keahlian']);
+
+            return $instruktur;
+        });
 
         return (new InstrukturResource($instruktur->load($this->relations())))->response()->setStatusCode(201);
     }
@@ -102,7 +108,15 @@ class InstrukturController extends Controller
     public function update(UpdateInstrukturRequest $request, int $id): JsonResponse
     {
         $instruktur = Instruktur::findOrFail($id);
-        $instruktur->update($request->validated());
+        $data = $request->validated();
+
+        DB::transaction(function () use ($instruktur, $data): void {
+            $instruktur->update(collect($data)->except('bidang_keahlian')->all());
+
+            if (array_key_exists('bidang_keahlian', $data)) {
+                $instruktur->simpanBidangKeahlian($data['bidang_keahlian']);
+            }
+        });
 
         return (new InstrukturResource($instruktur->fresh()->load($this->relations())))->response();
     }
@@ -141,7 +155,6 @@ class InstrukturController extends Controller
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'nomor_wa' => ['nullable', 'regex:/^[0-9]{8,15}$/'],
-            'bio' => ['nullable', 'string', 'max:500'],
             'keahlian' => ['nullable', 'string', 'max:200'],
             'foto' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
@@ -159,7 +172,6 @@ class InstrukturController extends Controller
             $instruktur->update([
                 'nama' => $data['nama'],
                 'nomor_wa' => $data['nomor_wa'] ?? null,
-                'bio' => $data['bio'] ?? null,
                 'keahlian' => $data['keahlian'] ?? null,
             ]);
         });
@@ -177,7 +189,7 @@ class InstrukturController extends Controller
 
         return Instruktur::firstOrCreate(
             ['id_user' => $user->id],
-            ['nama' => $user->name, 'bidang_keahlian' => '-']
+            ['nama' => $user->name]
         );
     }
 
@@ -194,7 +206,7 @@ class InstrukturController extends Controller
             'nama' => $instruktur->nama,
             'email' => $user?->email,
             'nomor_wa' => $instruktur->nomor_wa,
-            'bio' => $instruktur->bio,
+            'bidang_keahlian' => $instruktur->bidangKeahlian()->pluck('nama')->all(),
             'keahlian' => $instruktur->keahlian,
             'foto' => $user?->foto,
         ];
@@ -202,6 +214,6 @@ class InstrukturController extends Controller
 
     protected function relations(): array
     {
-        return ['jadwal'];
+        return ['jadwal', 'bidangKeahlian'];
     }
 }

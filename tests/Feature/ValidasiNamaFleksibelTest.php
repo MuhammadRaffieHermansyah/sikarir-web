@@ -21,12 +21,12 @@ test('registrasi peserta lewat aplikasi otomatis membuat profil peserta', functi
 
 test('admin bisa menambah instruktur dengan gelar dan apostrof pada nama', function () {
     $admin = User::factory()->create(['role' => 'admin_blk']);
-    BidangKeahlian::factory()->create(['nama' => 'Teknik Listrik & Instalasi (K3)']);
+    $bidang = BidangKeahlian::factory()->create(['nama' => 'Teknik Listrik & Instalasi (K3)']);
 
     $this->actingAs($admin)
         ->post(route('instruktur.store'), [
             'nama' => "Dr. Ma'ruf Hidayat, S.T., M.T.",
-            'bidang_keahlian' => 'Teknik Listrik & Instalasi (K3)',
+            'bidang_keahlian' => [$bidang->id],
         ])
         ->assertSessionDoesntHaveErrors(['nama', 'bidang_keahlian']);
 });
