@@ -35,6 +35,7 @@ beforeEach(function () {
 test('peserta tidak bisa menentukan status kelasnya sendiri saat mendaftar', function () {
     $jadwal = JadwalPelatihan::factory()->create(['status' => 'tersedia']);
     $jadwal->pelatihan->update(['kuota' => 10]);
+    KelasPelatihan::where('id_peserta', $this->peserta->id_peserta)->update(['status' => 'lulus']);
     Sanctum::actingAs($this->peserta->user);
 
     $this->postJson('/api/kelas-pelatihan', [

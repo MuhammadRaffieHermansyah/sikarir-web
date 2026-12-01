@@ -60,6 +60,11 @@ class KelasPelatihanController extends Controller
                     throw new \Exception('Peserta ini sudah terdaftar pada batch jadwal kelas yang dipilih.');
                 }
 
+                if (in_array($data['status'], KelasPelatihan::STATUS_BERJALAN, true)
+                    && $pesan = KelasPelatihan::pesanSedangBerjalan((int) $data['id_peserta'])) {
+                    throw new \Exception($pesan);
+                }
+
                 $count = KelasPelatihan::where('id_jadwal', $data['id_jadwal'])->count();
                 if ($jadwal->pelatihan && $count >= $jadwal->pelatihan->kuota) {
                     throw new \Exception('Kapasitas kuota untuk kelas pelatihan ini sudah penuh (Maks: '.$jadwal->pelatihan->kuota.' siswa).');
@@ -107,6 +112,11 @@ class KelasPelatihanController extends Controller
         if (($kelas->id_peserta != $request->id_peserta || $kelas->id_jadwal != $request->id_jadwal) &&
             KelasPelatihan::where('id_peserta', $request->id_peserta)->where('id_jadwal', $request->id_jadwal)->where('id_kelas', '!=', $id)->exists()) {
             return back()->withInput()->withErrors(['error' => 'Peserta sudah terdaftar pada batch jadwal kelas ini.']);
+        }
+
+        if (in_array($request->status, KelasPelatihan::STATUS_BERJALAN, true)
+            && $pesan = KelasPelatihan::pesanSedangBerjalan((int) $request->id_peserta, $kelas->id_kelas)) {
+            return back()->withInput()->withErrors(['error' => $pesan]);
         }
 
         // If moved to another jadwal, re-check availability and quota

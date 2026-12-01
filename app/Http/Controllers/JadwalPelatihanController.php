@@ -98,7 +98,7 @@ class JadwalPelatihanController extends Controller
 
     public function show(int $id): View
     {
-        $jadwal = JadwalPelatihan::with(['pelatihan.admin.user', 'instruktur', 'ruanganWorkshop', 'kelas.peserta.user', 'absensi', 'sertifikat'])->findOrFail($id);
+        $jadwal = JadwalPelatihan::with(['pelatihan', 'instruktur', 'ruanganWorkshop', 'kelas.peserta.user', 'absensi', 'sertifikat', 'hariLibur'])->findOrFail($id);
 
         return view('jadwal-pelatihan.show', compact('jadwal'));
     }

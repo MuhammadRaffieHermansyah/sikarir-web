@@ -204,6 +204,17 @@
             <span class="text-muted-foreground">Durasi Silabus:</span>
             <span class="font-semibold">{{ $jadwal->pelatihan->durasi_label ?? '-' }}</span>
           </div>
+          <div class="border-t pt-3">
+            <div class="mb-1.5 text-muted-foreground">Hari libur dalam periode:</div>
+            @forelse ($jadwal->hariLibur as $libur)
+              <div class="flex items-center justify-between gap-2 text-foreground">
+                <span class="font-semibold">{{ $libur->tanggal->translatedFormat('d M Y') }}</span>
+                <span class="text-right text-muted-foreground">{{ $libur->keterangan }}</span>
+              </div>
+            @empty
+              <div class="text-muted-foreground">Tidak ada.</div>
+            @endforelse
+          </div>
         </x-ui.card-content>
       </x-ui.card>
 
