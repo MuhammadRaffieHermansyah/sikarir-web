@@ -166,6 +166,13 @@
                       class="size-14 shrink-0 rounded-xl border border-border object-cover"
                       loading="lazy"
                     >
+                  @elseif ($job->mitra?->logo_url)
+                    <img
+                      src="{{ $job->mitra->logo_url }}"
+                      alt="Logo {{ $job->mitra->nama_perusahaan }}"
+                      class="size-14 shrink-0 rounded-xl border border-border bg-white object-contain p-1"
+                      loading="lazy"
+                    >
                   @else
                     <span class="grid size-14 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
                       <x-lucide-building-2 class="size-6" />

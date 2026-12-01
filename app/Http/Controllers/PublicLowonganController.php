@@ -11,7 +11,7 @@ class PublicLowonganController extends Controller
 {
     public function index(Request $request)
     {
-        $query = DaftarLowongan::with('mitra:id_mitra,nama_perusahaan,bidang_usaha')->where('status', 'aktif');
+        $query = DaftarLowongan::with('mitra:id_mitra,nama_perusahaan,bidang_usaha,logo_perusahaan')->where('status', 'aktif');
 
         if ($request->filled('q')) {
             $like = $this->likePattern($request->string('q')->toString());
@@ -57,7 +57,7 @@ class PublicLowonganController extends Controller
             ->where('status', 'aktif')
             ->findOrFail($id);
 
-        $lainnya = DaftarLowongan::with('mitra:id_mitra,nama_perusahaan,bidang_usaha')
+        $lainnya = DaftarLowongan::with('mitra:id_mitra,nama_perusahaan,bidang_usaha,logo_perusahaan')
             ->where('status', 'aktif')
             ->where('id_lowongan', '!=', $id)
             ->latest('id_lowongan')
