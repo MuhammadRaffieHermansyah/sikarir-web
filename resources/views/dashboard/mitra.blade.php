@@ -3,7 +3,23 @@
 @section('title', 'Dashboard Mitra - SiKarir')
 
 @section('content')
-  @if (! $isVerified)
+  @if (! $isVerified && $mitra?->ditolak_at)
+    <x-ui.card class="relative overflow-hidden border-destructive/30 bg-gradient-to-br from-destructive/10 via-background to-background">
+      <div class="relative z-10 max-w-2xl space-y-4">
+        <x-ui.badge tone="danger" class="gap-1.5"><x-lucide-circle-x class="size-3.5" /> Ditolak</x-ui.badge>
+        <div>
+          <h1 class="text-2xl font-black tracking-tight text-foreground md:text-3xl">Pengajuan mitra ditolak</h1>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Admin BLK menolak pengajuan {{ $mitra->nama_perusahaan }} pada {{ $mitra->ditolak_at->translatedFormat('d M Y') }}. Hubungi admin BLK bila ingin mengajukan ulang.</p>
+        </div>
+        <div class="rounded-xl border border-destructive/30 bg-card p-4">
+          <div class="text-xs font-bold uppercase tracking-wide text-muted-foreground">Alasan penolakan</div>
+          <p class="mt-1 text-sm text-foreground">{{ $mitra->alasan_penolakan }}</p>
+        </div>
+        <x-ui.button href="{{ route('profile.edit') }}" variant="outline"><x-lucide-settings /> Lihat Profil Akun</x-ui.button>
+      </div>
+      <x-lucide-shield-x class="absolute -bottom-12 -right-10 size-56 text-destructive/10" />
+    </x-ui.card>
+  @elseif (! $isVerified)
     <x-ui.card class="relative overflow-hidden border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-background to-background">
       <div class="relative z-10 max-w-2xl space-y-4">
         <x-ui.badge tone="warning" class="gap-1.5"><x-lucide-clock-3 class="size-3.5" /> Menunggu Verifikasi</x-ui.badge>

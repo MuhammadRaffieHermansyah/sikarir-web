@@ -18,9 +18,13 @@ class EnsureMitraIsVerified
         $user = $request->user();
 
         if ($user?->role === 'mitra' && ! $user->mitra()->value('is_verified')) {
+            $pesan = $user->mitra()->whereNotNull('ditolak_at')->exists()
+                ? 'Pengajuan mitra Anda ditolak admin.'
+                : 'Akun mitra Anda masih menunggu verifikasi admin.';
+
             return $request->expectsJson() || $request->is('api/*')
-                ? response()->json(['message' => 'Akun mitra Anda masih menunggu verifikasi admin.'], 403)
-                : redirect()->route('dashboard')->with('error', 'Akun mitra Anda masih menunggu verifikasi admin.');
+                ? response()->json(['message' => $pesan], 403)
+                : redirect()->route('dashboard')->with('error', $pesan);
         }
 
         return $next($request);

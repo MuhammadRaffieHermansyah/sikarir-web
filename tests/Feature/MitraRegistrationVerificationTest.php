@@ -46,7 +46,7 @@ test('admin can verify a pending mitra and unlock lowongan access', function () 
     $this->actingAs($mitraUser)->get(route('lowongan.index'))
         ->assertRedirect(route('dashboard'));
 
-    $this->actingAs($admin)->patch(route('mitras.verify', $mitra))
+    $this->actingAs($admin)->patch(route('mitras.status', $mitra), ['status' => 'terverifikasi'])
         ->assertRedirect(route('mitras.show', $mitra));
 
     $this->assertDatabaseHas('mitras', [
