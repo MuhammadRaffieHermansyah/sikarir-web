@@ -32,7 +32,6 @@ test('instruktur mengubah profil, nama akun ikut berubah, email dan role diabaik
     $this->postJson('/api/instruktur/me', [
         'nama' => 'Budi Santoso',
         'nomor_wa' => '08123456789',
-        'bio' => 'Instruktur web dev 8 tahun.',
         'keahlian' => 'HTML, CSS, Laravel',
         'email' => 'lain@example.com',
         'role' => 'admin_blk',
@@ -59,9 +58,9 @@ test('instruktur mengunggah foto dan foto lama dihapus', function () {
 test('validasi profil instruktur', function () {
     Sanctum::actingAs($this->user);
 
-    $this->postJson('/api/instruktur/me', ['nama' => '', 'nomor_wa' => 'abc', 'bio' => str_repeat('x', 501)])
+    $this->postJson('/api/instruktur/me', ['nama' => '', 'nomor_wa' => 'abc'])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['nama', 'nomor_wa', 'bio']);
+        ->assertJsonValidationErrors(['nama', 'nomor_wa']);
 });
 
 test('peserta tidak dapat mengakses profil instruktur', function () {

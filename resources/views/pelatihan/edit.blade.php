@@ -116,7 +116,7 @@
               <option value="">-- Pilih Instruktur Penanggung Jawab --</option>
               @foreach ($instrukturs as $instruktur)
                 <option value="{{ $instruktur->id }}" @selected(old('id_instruktur', $pelatihan->id_instruktur) == $instruktur->id)>
-                  {{ $instruktur->nama }} — {{ $instruktur->bidang_keahlian ?: 'Bidang belum diisi' }}
+                  {{ $instruktur->nama }} — {{ $instruktur->bidang_keahlian_label }}
                 </option>
               @endforeach
             </x-ui.select>

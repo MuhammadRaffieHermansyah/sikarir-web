@@ -45,7 +45,7 @@
 
     <x-ui.stat
       label="Bidang Keahlian"
-      :value="(isset($instrukturs) && $instrukturs->isNotEmpty() ? $instrukturs->pluck('bidang_keahlian')->unique()->count() : 0) . ' Bidang'"
+      :value="($jumlahBidangTerpakai ?? 0) . ' Bidang'"
       icon="graduation-cap"
     />
 
@@ -120,7 +120,13 @@
               </x-ui.table-cell>
 
               <x-ui.table-cell class="px-4 py-3">
-                <x-ui.badge variant="secondary">{{ $instruktur->bidang_keahlian }}</x-ui.badge>
+                <div class="flex flex-wrap gap-1">
+                  @forelse ($instruktur->bidangKeahlian as $bidang)
+                    <x-ui.badge :variant="$loop->first ? 'secondary' : 'outline'">{{ $bidang->nama }}</x-ui.badge>
+                  @empty
+                    <span class="text-xs text-muted-foreground">Belum diisi</span>
+                  @endforelse
+                </div>
               </x-ui.table-cell>
 
               <x-ui.table-cell class="px-4 py-3 text-center">

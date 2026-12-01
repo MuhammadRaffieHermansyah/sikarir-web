@@ -34,7 +34,7 @@ class DaftarPelatihanController extends Controller
 
     public function create(): View
     {
-        $instrukturs = Instruktur::orderBy('nama')->get();
+        $instrukturs = Instruktur::with('bidangKeahlian:id,nama')->orderBy('nama')->get();
         $durations = DurasiPelatihan::orderBy('hari')->get();
 
         return view('pelatihan.create', compact('instrukturs', 'durations'));
@@ -74,7 +74,7 @@ class DaftarPelatihanController extends Controller
 
     public function show(int $id): View
     {
-        $pelatihan = DaftarPelatihan::with(['admin.user', 'instruktur', 'durasi', 'jadwal.instruktur', 'jadwal.ruanganWorkshop', 'jadwal.kelas.peserta.user'])->findOrFail($id);
+        $pelatihan = DaftarPelatihan::with(['admin.user', 'instruktur.bidangKeahlian', 'durasi', 'jadwal.instruktur.bidangKeahlian', 'jadwal.ruanganWorkshop', 'jadwal.kelas.peserta.user'])->findOrFail($id);
 
         return view('pelatihan.show', compact('pelatihan'));
     }
@@ -82,7 +82,7 @@ class DaftarPelatihanController extends Controller
     public function edit(int $id): View
     {
         $pelatihan = DaftarPelatihan::with(['durasi', 'instruktur'])->findOrFail($id);
-        $instrukturs = Instruktur::orderBy('nama')->get();
+        $instrukturs = Instruktur::with('bidangKeahlian:id,nama')->orderBy('nama')->get();
         $durations = DurasiPelatihan::orderBy('hari')->get();
 
         return view('pelatihan.edit', compact('pelatihan', 'instrukturs', 'durations'));

@@ -73,7 +73,7 @@ class User extends Authenticatable
     /**
      * Ensure the profile row that owns the person name exists for this user's role.
      *
-     * @param  array{nama_perusahaan?: string|null, jenis_kelamin?: string|null, bidang_keahlian?: string|null}  $attributes
+     * @param  array{nama_perusahaan?: string|null, jenis_kelamin?: string|null}  $attributes
      */
     public function ensureRoleProfile(string $nama, array $attributes = []): AdminBlk|Instruktur|Mitra|Peserta
     {
@@ -82,10 +82,7 @@ class User extends Authenticatable
                 'nama' => $nama,
                 'nama_perusahaan' => $attributes['nama_perusahaan'] ?? $nama,
             ]),
-            'instruktur' => $this->instruktur()->firstOrCreate([], [
-                'nama' => $nama,
-                'bidang_keahlian' => $attributes['bidang_keahlian'] ?? '-',
-            ]),
+            'instruktur' => $this->instruktur()->firstOrCreate([], ['nama' => $nama]),
             'peserta' => $this->peserta()->firstOrCreate([], [
                 'nama' => $nama,
                 'nomor_peserta' => 'PST-'.now()->format('Ymd').'-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT),

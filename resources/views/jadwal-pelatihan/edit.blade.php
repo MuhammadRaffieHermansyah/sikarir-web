@@ -174,7 +174,7 @@
                 <option value="">-- Pilih Instruktur --</option>
                 @foreach ($instrukturs ?? [] as $instruktur)
                   <option value="{{ $instruktur->id }}" @selected(old('id_instruktur', $jadwal->id_instruktur) == $instruktur->id)>
-                    {{ $instruktur->nama }} ({{ $instruktur->bidang_keahlian }})
+                    {{ $instruktur->nama }} ({{ $instruktur->bidang_keahlian_label }})
                   </option>
                 @endforeach
               </x-ui.select>

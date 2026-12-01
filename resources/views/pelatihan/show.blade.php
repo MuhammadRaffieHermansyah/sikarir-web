@@ -128,8 +128,8 @@
                       </span>
                       <div class="min-w-0">
                         <div class="font-bold text-foreground">{{ $namaInstruktur }}</div>
-                        @if (is_object($instruktur) && ! empty($instruktur->bidang_keahlian))
-                          <div class="text-[11px] text-muted-foreground">{{ $instruktur->bidang_keahlian }}</div>
+                        @if (is_object($instruktur) && $instruktur->bidangKeahlian->isNotEmpty())
+                          <div class="text-[11px] text-muted-foreground">{{ $instruktur->bidang_keahlian_label }}</div>
                         @endif
                       </div>
                     </div>
@@ -194,9 +194,9 @@
             <span class="text-muted-foreground">Instruktur:</span>
             <span class="text-right font-bold text-foreground">{{ $pelatihan->instruktur?->nama ?? '-' }}</span>
           </div>
-          @if ($pelatihan->instruktur?->bidang_keahlian)
+          @if ($pelatihan->instruktur?->bidangKeahlian->isNotEmpty())
             <div class="-mt-1 text-right text-[10px] font-semibold text-primary">
-              {{ $pelatihan->instruktur->bidang_keahlian }}
+              {{ $pelatihan->instruktur->bidang_keahlian_label }}
             </div>
           @endif
           <div class="flex items-center justify-between gap-3">
