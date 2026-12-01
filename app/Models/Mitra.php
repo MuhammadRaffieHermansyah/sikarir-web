@@ -24,6 +24,43 @@ class Mitra extends Model
      */
     protected $hidden = ['nama'];
 
+    /**
+     * Kolom profil yang diisi mitra sendiri setelah akun diverifikasi admin,
+     * beserta labelnya untuk ditampilkan.
+     *
+     * @var array<string, string>
+     */
+    public const KOLOM_PROFIL_LANJUTAN = [
+        'jenis_mitra' => 'Jenis Kemitraan',
+        'bidang_usaha' => 'Bidang Usaha',
+        'jabatan_pic' => 'Jabatan PIC',
+        'no_telp' => 'Nomor Telepon',
+        'no_izin' => 'Nomor Izin Usaha / NIB',
+        'provinsi' => 'Provinsi',
+        'kota' => 'Kota / Kabupaten',
+        'alamat' => 'Alamat Lengkap',
+        'logo_perusahaan' => 'Logo Perusahaan',
+    ];
+
+    /**
+     * Label kolom profil lanjutan yang masih kosong.
+     *
+     * @return array<string, string>
+     */
+    public function kolomProfilKosong(): array
+    {
+        return array_filter(
+            self::KOLOM_PROFIL_LANJUTAN,
+            fn (string $label, string $kolom): bool => blank($this->getAttribute($kolom)),
+            ARRAY_FILTER_USE_BOTH,
+        );
+    }
+
+    public function profilLengkap(): bool
+    {
+        return $this->kolomProfilKosong() === [];
+    }
+
     protected function casts(): array
     {
         return ['is_verified' => 'boolean', 'verified_at' => 'datetime'];
