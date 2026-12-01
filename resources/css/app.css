@@ -1,4 +1,4 @@
-﻿@import 'tailwindcss';
+@import 'tailwindcss';
 @import "./blatui.css";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -68,14 +68,74 @@
     --sidebar-ring: #86a969;
 }
 
+/* Dark mode: aktif lewat class `dark` di <html> (tombol tema, disimpan di localStorage). */
+.dark {
+    color-scheme: dark;
+
+    --color-sikarir-paper: #0c1813;
+
+    --background: #0c1813;
+    --foreground: #e3ede6;
+    --card: #12221b;
+    --card-foreground: #e3ede6;
+    --popover: #142720;
+    --popover-foreground: #e3ede6;
+
+    --primary: #2f8f6a;
+    --primary-foreground: #f8faf6;
+    --secondary: #1a2e25;
+    --secondary-foreground: #e3ede6;
+    --muted: #172a22;
+    --muted-foreground: #95ab9e;
+    --accent: #1c3429;
+    --accent-foreground: #d8f36a;
+
+    --destructive: #f87171;
+    --destructive-foreground: #1f0a0a;
+    --success: #4ade80;
+    --success-foreground: #052e16;
+    --warning: #fbbf24;
+    --warning-foreground: #2a1a03;
+    --info: #38bdf8;
+    --info-foreground: #062033;
+
+    --border: #243a30;
+    --input: #2c4539;
+    --ring: #6f9a55;
+
+    --chart-1: #3fae84;
+    --chart-2: #8cc152;
+    --chart-3: #d8f36a;
+    --chart-4: #4ade80;
+    --chart-5: #86a969;
+
+    --sidebar: #0f1d17;
+    --sidebar-foreground: #dbe7de;
+    --sidebar-primary: #2f8f6a;
+    --sidebar-primary-foreground: #f8faf6;
+    --sidebar-accent: #1c3429;
+    --sidebar-accent-foreground: #d8f36a;
+    --sidebar-border: #243a30;
+    --sidebar-ring: #6f9a55;
+
+    --shadow-2xs: 0 1px 3px 0px rgb(0 0 0 / .3);
+    --shadow-xs: 0 1px 3px 0px rgb(0 0 0 / .3);
+    --shadow-sm: 0 1px 3px 0px rgb(0 0 0 / .35), 0 1px 2px -1px rgb(0 0 0 / .35);
+    --shadow: 0 1px 3px 0px rgb(0 0 0 / .35), 0 1px 2px -1px rgb(0 0 0 / .35);
+    --shadow-md: 0 1px 3px 0px rgb(0 0 0 / .35), 0 2px 4px -1px rgb(0 0 0 / .35);
+    --shadow-lg: 0 1px 3px 0px rgb(0 0 0 / .35), 0 4px 6px -1px rgb(0 0 0 / .35);
+    --shadow-xl: 0 1px 3px 0px rgb(0 0 0 / .35), 0 8px 10px -1px rgb(0 0 0 / .35);
+    --shadow-2xl: 0 1px 3px 0px rgb(0 0 0 / .5);
+}
+
 @layer base {
     html {
         font-family: var(--font-sans);
     }
 
     body {
-        background: var(--color-sikarir-paper);
-        color: var(--color-sikarir-ink);
+        background: var(--background);
+        color: var(--foreground);
     }
 
     ::selection {
@@ -171,8 +231,8 @@
     .select-dropdown__option:disabled { cursor: not-allowed; opacity: .55; }
 
     .site-shell {
-        background: var(--color-sikarir-paper);
-        color: var(--color-sikarir-ink);
+        background: var(--background);
+        color: var(--foreground);
     }
 
     .site-container {
@@ -400,6 +460,45 @@
         .delete-confirmation__actions { flex-direction: column-reverse; }
     }
 
+    /* ---- Dark mode untuk komponen kustom di atas ---- */
+    .dark .select-dropdown__trigger { border-color: var(--input); background-color: var(--card); color: var(--foreground); }
+    .dark .select-dropdown__trigger:hover:not(:disabled) { border-color: #4f7d66; }
+    .dark .select-dropdown__trigger:focus-visible { border-color: var(--primary); box-shadow: 0 0 0 3px rgb(47 143 106 / .3); }
+    .dark .select-dropdown__trigger:disabled { background-color: var(--muted); color: var(--muted-foreground); }
+    .dark .select-dropdown__trigger.is-placeholder,
+    .dark .select-dropdown__option.is-placeholder { color: var(--muted-foreground); }
+    .dark .select-dropdown__menu { border-color: var(--border); background: var(--popover); box-shadow: 0 16px 30px rgb(0 0 0 / .45); }
+    .dark .select-dropdown__option { color: var(--foreground); }
+    .dark .select-dropdown__option:hover:not(:disabled),
+    .dark .select-dropdown__option.is-selected { background: var(--accent); color: var(--accent-foreground); }
+    .dark .select-dropdown__option.is-selected::after { color: var(--accent-foreground); }
+
+    .dark .site-nav-link { color: var(--muted-foreground); }
+    .dark .site-nav-link:hover { background: var(--muted); color: var(--foreground); }
+    .dark .site-nav-link.is-active { background: var(--accent); color: var(--accent-foreground); }
+    .dark .site-primary-action { background: var(--primary); box-shadow: 0 8px 20px rgb(0 0 0 / .3); }
+    .dark .site-primary-action:hover { background: #267a5a; }
+    .dark .site-surface { border-color: var(--border); background: rgb(18 34 27 / .92); box-shadow: 0 10px 28px rgb(0 0 0 / .25); }
+
+    .dark .admin-shell {
+        background:
+            radial-gradient(circle at 92% 2%, rgb(216 243 106 / .06), transparent 20rem),
+            var(--background);
+    }
+    .dark .admin-shell main::-webkit-scrollbar-thumb { border-color: var(--background); background: #2f4a3d; }
+
+    .dark .delete-confirmation__backdrop { background: rgb(0 0 0 / .55); }
+    .dark .delete-confirmation__dialog { border-color: var(--border); background: rgb(18 34 27 / .97); box-shadow: 0 24px 70px rgb(0 0 0 / .5); }
+    .dark .delete-confirmation__icon { background: rgb(248 113 113 / .14); color: #f87171; }
+    .dark .delete-confirmation__eyebrow { color: #fb923c; }
+    .dark .delete-confirmation h2 { color: var(--foreground); }
+    .dark .delete-confirmation p:not(.delete-confirmation__eyebrow) { color: var(--muted-foreground); }
+    .dark .delete-confirmation__cancel { border-color: var(--border); background: var(--card); color: var(--foreground); }
+    .dark .delete-confirmation__cancel:hover { background: var(--muted); }
+    .dark .delete-confirmation.is-logout .delete-confirmation__icon { background: var(--accent); color: var(--accent-foreground); }
+    .dark .delete-confirmation.is-logout .delete-confirmation__eyebrow { color: #a3c98a; }
+    .dark .delete-confirmation.is-logout .delete-confirmation__confirm { border-color: var(--primary); background: var(--primary); }
+
 }
 
 @utility scrollbar-none {
@@ -412,3 +511,14 @@
         height: 0;
     }
 }
+
+/* Dark mode: tint terang yang ditulis langsung di view (kotak info/peringatan) diredupkan. */
+.dark :is(.bg-amber-50, .bg-amber-50\/60, .bg-amber-100) { background-color: rgb(251 191 36 / .1); }
+.dark .border-amber-200 { border-color: rgb(251 191 36 / .3); }
+.dark :is(.text-amber-900, .text-amber-800, .text-amber-700) { color: #fcd34d; }
+.dark :is(.bg-blue-50, .bg-sky-50) { background-color: rgb(56 189 248 / .1); }
+.dark :is(.text-blue-700, .text-blue-600) { color: #7dd3fc; }
+.dark :is(.bg-emerald-50, .bg-emerald-100) { background-color: rgb(52 211 153 / .12); }
+.dark :is(.text-emerald-700, .text-emerald-800) { color: #6ee7b7; }
+.dark .text-rose-700 { color: #fda4af; }
+.dark .bg-slate-300 { background-color: #4b5d55; }

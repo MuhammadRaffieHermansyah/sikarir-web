@@ -20,7 +20,7 @@
 
 
     <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-
+        <x-theme-toggle class="size-9 rounded-lg" />
 
         <x-ui.dropdown-menu>
             <x-ui.dropdown-menu-trigger>
