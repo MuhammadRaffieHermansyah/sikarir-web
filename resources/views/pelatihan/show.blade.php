@@ -190,15 +190,6 @@
             <span class="text-muted-foreground">Durasi Pelatihan:</span>
             <span class="font-bold text-foreground">{{ $pelatihan->durasi_label ?? '-' }}</span>
           </div>
-          <div class="flex items-start justify-between gap-3">
-            <span class="text-muted-foreground">Instruktur:</span>
-            <span class="text-right font-bold text-foreground">{{ $pelatihan->instruktur?->nama ?? '-' }}</span>
-          </div>
-          @if ($pelatihan->instruktur?->bidangKeahlian->isNotEmpty())
-            <div class="-mt-1 text-right text-[10px] font-semibold text-primary">
-              {{ $pelatihan->instruktur->bidang_keahlian_label }}
-            </div>
-          @endif
           <div class="flex items-center justify-between gap-3">
             <span class="text-muted-foreground">Target Kuota Siswa:</span>
             <x-ui.badge tone="success">{{ $pelatihan->kuota }} Siswa / Batch</x-ui.badge>
