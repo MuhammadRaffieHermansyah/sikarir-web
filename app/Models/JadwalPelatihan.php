@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -57,9 +58,45 @@ class JadwalPelatihan extends Model
         return Attribute::get(fn (): int => (int) config('blk.presensi.radius_meter'));
     }
 
+    protected static function booted(): void
+    {
+        static::saved(function (self $jadwal): void {
+            if ($jadwal->wasRecentlyCreated || $jadwal->wasChanged(['tanggal_mulai', 'tanggal_selesai'])) {
+                $jadwal->sinkronHariLibur();
+            }
+        });
+    }
+
     public function getIdAttribute()
     {
         return $this->getKey();
+    }
+
+    /**
+     * Hari libur nasional yang jatuh di dalam periode jadwal (lewat tabel pivot jadwal_hari_libur).
+     */
+    public function hariLibur(): BelongsToMany
+    {
+        return $this->belongsToMany(HariLibur::class, 'jadwal_hari_libur', 'id_jadwal', 'id_hari_libur')
+            ->orderBy('tanggal');
+    }
+
+    /**
+     * Cocokkan isi pivot dengan hari libur di antara tanggal mulai dan tanggal selesai.
+     */
+    public function sinkronHariLibur(): void
+    {
+        if (! $this->tanggal_mulai || ! $this->tanggal_selesai) {
+            $this->hariLibur()->sync([]);
+
+            return;
+        }
+
+        $this->hariLibur()->sync(
+            HariLibur::whereBetween('tanggal', [$this->tanggal_mulai->toDateString(), $this->tanggal_selesai->toDateString()])
+                ->pluck('id')
+                ->all()
+        );
     }
 
     public function pelatihan()

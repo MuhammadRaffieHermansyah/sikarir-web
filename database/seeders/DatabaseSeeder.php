@@ -168,7 +168,6 @@ class DatabaseSeeder extends Seeder
             ['id_user' => $demoPesertaUser->id],
             [
                 'nama' => 'Ahmad Syahputra',
-                'id_admin' => $demoAdmin->id_admin,
                 'nomor_peserta' => 'PST-2026-0001',
                 'jenis_kelamin' => 'Laki-laki',
                 'nomor_kk' => '3509120101990002',
@@ -191,7 +190,6 @@ class DatabaseSeeder extends Seeder
             $peserta = Peserta::create([
                 'id_user' => $u->id,
                 'nama' => fake()->name(),
-                'id_admin' => $admins->random()->id_admin,
                 'nomor_peserta' => 'PST-'.fake()->unique()->numerify('######'),
                 'jenis_kelamin' => fake()->randomElement(['Laki-laki', 'Perempuan']),
                 'nomor_kk' => fake()->numerify('35################'),
@@ -272,7 +270,6 @@ class DatabaseSeeder extends Seeder
             $instrukturProgram[$idx] = ($instrukturs->firstWhere('nama', $item['instruktur']) ?? $instrukturs->first())->id;
             $pelatihans->push(
                 DaftarPelatihan::create([
-                    'id_admin' => $demoAdmin->id_admin,
                     'nama_pelatihan' => $item['nama'],
                     'deskripsi_pelatihan' => $item['deskripsi'],
                     'id_durasi' => $durasiItem->id_durasi,
@@ -366,9 +363,23 @@ class DatabaseSeeder extends Seeder
             'status' => 'lulus',
         ]);
 
-        // Daftarkan peserta lainnya ke jadwal-jadwal
+        // Daftarkan peserta lainnya ke jadwal-jadwal. Peserta hanya boleh mengikuti satu
+        // pelatihan yang belum selesai, jadwal yang selesai boleh diikuti siapa saja.
+        $sedangBerjalan = collect([$demoPeserta->id_peserta]);
+
         foreach ($jadwals as $jadwal) {
-            $otherPesertas = $pesertas->where('id_peserta', '!=', $demoPeserta->id_peserta)->random(min(4, $pesertas->count() - 1));
+            $kandidat = $pesertas->where('id_peserta', '!=', $demoPeserta->id_peserta);
+
+            if ($jadwal->status !== 'selesai') {
+                $kandidat = $kandidat->whereNotIn('id_peserta', $sedangBerjalan->all());
+            }
+
+            $otherPesertas = $kandidat->random(min(4, $kandidat->count()));
+
+            if ($jadwal->status !== 'selesai') {
+                $sedangBerjalan = $sedangBerjalan->merge($otherPesertas->pluck('id_peserta'));
+            }
+
             foreach ($otherPesertas as $p) {
                 KelasPelatihan::firstOrCreate(
                     [
@@ -449,7 +460,6 @@ class DatabaseSeeder extends Seeder
                 'no_sertifikat' => 'SRT-2026-BLK-001',
                 'tanggal_terbit' => Carbon::now()->subDays(15)->format('Y-m-d'),
                 'file_sertifikat' => 'sertifikat/demo_sertifikat.pdf',
-                'id_admin' => $demoAdmin->id_admin,
             ]
         );
 

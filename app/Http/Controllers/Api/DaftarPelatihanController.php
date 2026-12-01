@@ -36,9 +36,8 @@ class DaftarPelatihanController extends Controller
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
-                required: ['id_admin', 'nama_pelatihan', 'kuota'],
+                required: ['nama_pelatihan', 'kuota'],
                 properties: [
-                    new OA\Property(property: 'id_admin', type: 'integer'),
                     new OA\Property(property: 'nama_pelatihan', type: 'string'),
                     new OA\Property(property: 'deskripsi_pelatihan', type: 'string'),
                     new OA\Property(property: 'id_durasi', type: 'integer'),
@@ -90,7 +89,6 @@ class DaftarPelatihanController extends Controller
             required: true,
             content: new OA\JsonContent(
                 properties: [
-                    new OA\Property(property: 'id_admin', type: 'integer'),
                     new OA\Property(property: 'nama_pelatihan', type: 'string'),
                     new OA\Property(property: 'deskripsi_pelatihan', type: 'string'),
                     new OA\Property(property: 'id_durasi', type: 'integer'),
@@ -154,6 +152,6 @@ class DaftarPelatihanController extends Controller
 
     protected function relations(): array
     {
-        return ['admin', 'jadwalTerbaru.instruktur', 'durasi'];
+        return ['jadwalTerbaru.instruktur', 'durasi'];
     }
 }

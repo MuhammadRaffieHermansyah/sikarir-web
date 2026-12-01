@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('daftar_pelatihan', function (Blueprint $table) {
             $table->id('id_pelatihan');
-            $table->foreignId('id_admin')->nullable()->constrained('admin_blks', 'id_admin')->nullOnDelete();
             $table->foreignId('id_durasi')->nullable()->constrained('durasi_pelatihan', 'id_durasi')->nullOnDelete();
             $table->string('nama_pelatihan', 100)->index('daftar_pelatihan_nama_index');
             $table->text('deskripsi_pelatihan')->nullable();

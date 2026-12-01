@@ -78,7 +78,7 @@ function apiContractSnapshot(): array
     ]);
 
     $ruangan = RuanganWorkshop::create(['nama_ruangan' => 'Ruang Uji']);
-    $pelatihan = DaftarPelatihan::factory()->create(['id_admin' => $admin->id_admin]);
+    $pelatihan = DaftarPelatihan::factory()->create();
     $jadwal = JadwalPelatihan::factory()->create([
         'id_pelatihan' => $pelatihan->id_pelatihan,
         'id_ruangan_workshop' => $ruangan->id,
@@ -94,7 +94,6 @@ function apiContractSnapshot(): array
     $sertifikat = Sertifikat::factory()->create([
         'id_peserta' => $peserta->id_peserta,
         'id_jadwal' => $jadwal->id_jadwal,
-        'id_admin' => $admin->id_admin,
     ]);
 
     $snapshot = [
@@ -105,10 +104,10 @@ function apiContractSnapshot(): array
         'mitra_resource' => apiContractPaths((new MitraResource($mitra->load('user')))->resolve()),
         'admin_blk_resource' => apiContractPaths((new AdminBlkResource($admin->load('user')))->resolve()),
         'daftar_lowongan_resource' => apiContractPaths((new DaftarLowonganResource($lowongan->load('mitra')))->resolve()),
-        'daftar_pelatihan_resource' => apiContractPaths((new DaftarPelatihanResource($pelatihan->load(['admin', 'jadwalTerbaru.instruktur', 'durasi'])))->resolve()),
+        'daftar_pelatihan_resource' => apiContractPaths((new DaftarPelatihanResource($pelatihan->load(['jadwalTerbaru.instruktur', 'durasi'])))->resolve()),
         'jadwal_pelatihan_resource' => apiContractPaths((new JadwalPelatihanResource($jadwal->load(['pelatihan', 'instruktur'])))->resolve()),
         'kelas_pelatihan_resource' => apiContractPaths((new KelasPelatihanResource($kelas->load(['peserta.user', 'jadwal.pelatihan'])))->resolve()),
-        'sertifikat_resource' => apiContractPaths((new SertifikatResource($sertifikat->load(['peserta.user', 'jadwal.pelatihan', 'admin.user'])))->resolve()),
+        'sertifikat_resource' => apiContractPaths((new SertifikatResource($sertifikat->load(['peserta.user', 'jadwal.pelatihan'])))->resolve()),
         'absen_resource' => apiContractPaths((new AbsenResource($absen->load(['peserta.user', 'jadwal.pelatihan'])))->resolve()),
         'lamaran_raw' => apiContractPaths($lamaran->load(['lowongan.mitra', 'peserta.user'])->toArray()),
     ];

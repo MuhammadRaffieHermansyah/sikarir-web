@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AdminBlk;
 use App\Models\Peserta;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -47,16 +46,14 @@ class PesertaController extends Controller
     public function create(): View
     {
         $users = User::select('id', 'email', 'role')->withProfileNames()->where('role', 'peserta')->doesntHave('peserta')->orderBy('email')->get();
-        $admins = AdminBlk::select('id_admin', 'nama')->orderBy('nama')->get();
 
-        return view('pesertas.create', compact('users', 'admins'));
+        return view('pesertas.create', compact('users'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'id_user' => 'required|exists:users,id|unique:pesertas,id_user',
-            'id_admin' => 'nullable|exists:admin_blks,id_admin',
             'nama' => 'required|string|max:150|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
             'nomor_peserta' => 'required|string|max:30|unique:pesertas,nomor_peserta',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
@@ -97,7 +94,7 @@ class PesertaController extends Controller
 
     public function show(int $id): View
     {
-        $peserta = Peserta::with(['user', 'admin.user', 'kelas.jadwal.pelatihan', 'absensi.jadwal.pelatihan', 'sertifikat.jadwal.pelatihan'])->findOrFail($id);
+        $peserta = Peserta::with(['user', 'kelas.jadwal.pelatihan', 'absensi.jadwal.pelatihan', 'sertifikat.jadwal.pelatihan'])->findOrFail($id);
 
         return view('pesertas.show', compact('peserta'));
     }
@@ -109,9 +106,8 @@ class PesertaController extends Controller
             ->where('role', 'peserta')
             ->where(fn ($q) => $q->doesntHave('peserta')->orWhere('id', $peserta->id_user))
             ->orderBy('email')->get();
-        $admins = AdminBlk::select('id_admin', 'nama')->orderBy('nama')->get();
 
-        return view('pesertas.edit', compact('peserta', 'users', 'admins'));
+        return view('pesertas.edit', compact('peserta', 'users'));
     }
 
     public function update(Request $request, int $id): RedirectResponse
@@ -120,7 +116,6 @@ class PesertaController extends Controller
 
         $validated = $request->validate([
             'id_user' => 'required|exists:users,id|unique:pesertas,id_user,'.$peserta->id_peserta.',id_peserta',
-            'id_admin' => 'nullable|exists:admin_blks,id_admin',
             'nama' => 'required|string|max:150|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
             'nomor_peserta' => 'required|string|max:30|unique:pesertas,nomor_peserta,'.$peserta->id_peserta.',id_peserta',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',

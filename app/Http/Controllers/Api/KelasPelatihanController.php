@@ -126,6 +126,10 @@ class KelasPelatihanController extends Controller
             if (KelasPelatihan::where('id_peserta', $data['id_peserta'])->where('id_jadwal', $data['id_jadwal'])->exists()) {
                 abort(422, 'Peserta sudah terdaftar pada jadwal ini.');
             }
+            if (in_array($data['status'] ?? 'terdaftar', KelasPelatihan::STATUS_BERJALAN, true)
+                && $pesan = KelasPelatihan::pesanSedangBerjalan($data['id_peserta'])) {
+                abort(422, $pesan);
+            }
             $count = KelasPelatihan::where('id_jadwal', $data['id_jadwal'])->count();
             if ($count >= $jadwal->pelatihan->kuota) {
                 abort(422, 'Kuota pelatihan sudah penuh.');
@@ -198,6 +202,11 @@ class KelasPelatihanController extends Controller
         if (($idPeserta != $item->id_peserta || $idJadwal != $item->id_jadwal) &&
             KelasPelatihan::where('id_peserta', $idPeserta)->where('id_jadwal', $idJadwal)->where('id_kelas', '!=', $item->id_kelas)->exists()) {
             abort(422, 'Peserta sudah terdaftar pada jadwal ini.');
+        }
+
+        if (in_array($data['status'] ?? $item->status, KelasPelatihan::STATUS_BERJALAN, true)
+            && $pesan = KelasPelatihan::pesanSedangBerjalan($idPeserta, $item->id_kelas)) {
+            abort(422, $pesan);
         }
 
         if ($idJadwal != $item->id_jadwal) {

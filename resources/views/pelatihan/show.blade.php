@@ -101,7 +101,6 @@
           <x-ui.table>
             <x-ui.table-header>
               <x-ui.table-row class="bg-muted/50 hover:bg-muted/50">
-                <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Instruktur</x-ui.table-head>
                 <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ruangan</x-ui.table-head>
                 <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Hari & Jam</x-ui.table-head>
                 <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Peserta Terdaftar</x-ui.table-head>
@@ -112,28 +111,12 @@
             <x-ui.table-body>
               @forelse ($pelatihan->jadwal ?? [] as $jadwal)
                 @php
-                  $instruktur = $jadwal->instruktur;
-                  $namaInstruktur = is_object($instruktur) ? ($instruktur->nama ?? '-') : ($instruktur ?: '-');
-
                   $ruangan = $jadwal->ruanganWorkshop;
                   $namaRuangan = is_object($ruangan)
                       ? ($ruangan->nama_ruangan ?? $ruangan->nama ?? '-')
                       : ($ruangan ?: '-');
                 @endphp
                 <x-ui.table-row>
-                  <x-ui.table-cell class="px-4 py-3">
-                    <div class="flex items-center gap-2.5">
-                      <span class="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">
-                        {{ strtoupper(substr($namaInstruktur, 0, 1)) }}
-                      </span>
-                      <div class="min-w-0">
-                        <div class="font-bold text-foreground">{{ $namaInstruktur }}</div>
-                        @if (is_object($instruktur) && $instruktur->bidangKeahlian->isNotEmpty())
-                          <div class="text-[11px] text-muted-foreground">{{ $instruktur->bidang_keahlian_label }}</div>
-                        @endif
-                      </div>
-                    </div>
-                  </x-ui.table-cell>
                   <x-ui.table-cell class="px-4 py-3 font-medium text-muted-foreground">{{ $namaRuangan }}</x-ui.table-cell>
                   <x-ui.table-cell class="px-4 py-3 font-medium text-muted-foreground">
                     {{ $jadwal->hari ?? '-' }} <span class="text-muted-foreground/70">({{ $jadwal->jam ?? '-' }})</span>
@@ -155,7 +138,7 @@
                 </x-ui.table-row>
               @empty
                 <x-ui.table-row class="hover:bg-transparent">
-                  <x-ui.table-cell colspan="5" class="p-0">
+                  <x-ui.table-cell colspan="4" class="p-0">
                     <x-ui.empty class="border-0">
                       <x-ui.empty-header>
                         <x-ui.empty-media variant="icon">

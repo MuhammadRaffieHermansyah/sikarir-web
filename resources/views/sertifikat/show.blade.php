@@ -80,13 +80,6 @@
           </p>
         </div>
 
-        <div class="space-y-1">
-          <span class="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-            <x-lucide-user-check class="size-3.5" />
-            Admin Penanggung Jawab
-          </span>
-          <p class="font-medium text-foreground">{{ $sertifikat->admin->nama ?? '-' }}</p>
-        </div>
 
         <div class="space-y-1">
           <span class="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">

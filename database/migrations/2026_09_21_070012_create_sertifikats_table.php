@@ -15,7 +15,6 @@ return new class extends Migration
             $table->string('no_sertifikat', 100)->unique();
             $table->date('tanggal_terbit');
             $table->string('file_sertifikat')->nullable();
-            $table->foreignId('id_admin')->constrained('admin_blks', 'id_admin')->cascadeOnDelete();
             $table->timestamps();
             $table->unique(['id_jadwal', 'id_peserta']);
         });

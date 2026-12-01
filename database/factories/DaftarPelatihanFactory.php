@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\AdminBlk;
 use App\Models\DaftarPelatihan;
 use App\Models\DurasiPelatihan;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -14,7 +13,6 @@ class DaftarPelatihanFactory extends Factory
     public function definition(): array
     {
         return [
-            'id_admin' => AdminBlk::factory(),
 
             'nama_pelatihan' => fake()->randomElement([
                 'Pelatihan Web Development',

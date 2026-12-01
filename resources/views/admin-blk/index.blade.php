@@ -65,7 +65,6 @@
             <th class="px-5 py-3 font-semibold">Administrator</th>
             <th class="px-5 py-3 font-semibold">Email & Kontak</th>
             <th class="px-5 py-3 font-semibold">Peran / Otoritas</th>
-            <th class="px-5 py-3 font-semibold text-center">Tanggung Jawab</th>
             <th class="px-5 py-3 font-semibold">Terdaftar Sejak</th>
             <th class="px-5 py-3 font-semibold text-right">Aksi</th>
           </tr>
@@ -103,16 +102,6 @@
                   Super Admin Balai
                 </span>
               </td>
-              <td class="px-5 py-3.5 text-center">
-                <div class="inline-flex items-center gap-2 text-slate-600">
-                  <span class="inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded text-[10px] font-medium" title="Program Pelatihan">
-                    <x-lucide-book-open class="w-3 h-3 text-slate-500" /> {{ $admin->pelatihan_count }}
-                  </span>
-                  <span class="inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded text-[10px] font-medium" title="Sertifikat">
-                    <x-lucide-award class="w-3 h-3 text-slate-500" /> {{ $admin->sertifikat_count }}
-                  </span>
-                </div>
-              </td>
               <td class="px-5 py-3.5">
                 <div class="font-medium text-slate-800">{{ $admin->created_at ? $admin->created_at->translatedFormat('d M Y') : '-' }}</div>
                 <div class="text-[10px] text-slate-400">{{ $admin->created_at ? $admin->created_at->diffForHumans() : '' }}</div>
@@ -137,7 +126,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="6" class="px-5 py-10 text-center text-slate-400">
+              <td colspan="5" class="px-5 py-10 text-center text-slate-400">
                 <div class="flex flex-col items-center justify-center gap-2">
                   <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
                     <x-lucide-users class="w-6 h-6" />
