@@ -11,7 +11,7 @@
       <x-ui.breadcrumb>
         <x-ui.breadcrumb-list>
           <x-ui.breadcrumb-item>
-            <x-ui.breadcrumb-link href="{{ route('admin-blk.index') }}">Beranda</x-ui.breadcrumb-link>
+            <x-ui.breadcrumb-link href="{{ route('dashboard') }}">Beranda</x-ui.breadcrumb-link>
           </x-ui.breadcrumb-item>
           <x-ui.breadcrumb-separator />
           <x-ui.breadcrumb-item>
@@ -64,9 +64,14 @@
 
         <x-ui.card-content class="space-y-5">
           <div class="flex items-center gap-3 rounded-lg border border-border bg-accent/40 p-3.5">
-            <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-xs font-bold uppercase text-primary-foreground">
-              {{ strtoupper(substr($mitra->nama_perusahaan ?? 'M', 0, 2)) }}
-            </span>
+            @if ($mitra?->logo_url)
+              <img src="{{ $mitra->logo_url }}" alt="Logo {{ $mitra->nama_perusahaan }}"
+                class="size-9 shrink-0 rounded-lg border border-border bg-white object-contain p-0.5">
+            @else
+              <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-xs font-bold uppercase text-primary-foreground">
+                {{ strtoupper(substr($mitra->nama_perusahaan ?? 'M', 0, 2)) }}
+              </span>
+            @endif
             <div>
               <div class="text-xs font-medium text-muted-foreground">Perusahaan Penerbit Lowongan</div>
               <div class="text-xs font-bold text-foreground">
@@ -83,19 +88,22 @@
               type="text"
               :value="old('judul_lowongan')"
               placeholder="Contoh: Teknisi Mesin CNC / Staff Administrasi Gudang"
+              required
             />
             <x-ui.field-error :messages="$errors->get('judul_lowongan')" />
           </x-ui.field>
 
           <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <x-ui.field data-invalid="{{ $errors->has('lokasi') ? 'true' : 'false' }}">
-              <x-ui.field-label for="lokasi">Lokasi Penempatan</x-ui.field-label>
+              <x-ui.field-label for="lokasi">Lokasi Penempatan <span class="text-destructive">*</span></x-ui.field-label>
               <x-ui.input
                 id="lokasi"
                 name="lokasi"
                 type="text"
                 :value="old('lokasi')"
                 placeholder="Contoh: Bandung, Jawa Barat"
+                maxlength="150"
+                required
               />
               <x-ui.field-error :messages="$errors->get('lokasi')" />
             </x-ui.field>
@@ -124,23 +132,25 @@
           </x-ui.field>
 
           <x-ui.field data-invalid="{{ $errors->has('deskripsi') ? 'true' : 'false' }}">
-            <x-ui.field-label for="deskripsi">Deskripsi Pekerjaan & Tanggung Jawab</x-ui.field-label>
+            <x-ui.field-label for="deskripsi">Deskripsi Pekerjaan & Tanggung Jawab <span class="text-destructive">*</span></x-ui.field-label>
             <x-ui.textarea
               id="deskripsi"
               name="deskripsi"
               rows="4"
               placeholder="Jelaskan peran, tanggung jawab, dan manfaat magang di perusahaan ini..."
+              required
             >{{ old('deskripsi') }}</x-ui.textarea>
             <x-ui.field-error :messages="$errors->get('deskripsi')" />
           </x-ui.field>
 
           <x-ui.field data-invalid="{{ $errors->has('kualifikasi') ? 'true' : 'false' }}">
-            <x-ui.field-label for="kualifikasi">Kualifikasi & Persyaratan Peserta</x-ui.field-label>
+            <x-ui.field-label for="kualifikasi">Kualifikasi & Persyaratan Peserta <span class="text-destructive">*</span></x-ui.field-label>
             <x-ui.textarea
               id="kualifikasi"
               name="kualifikasi"
               rows="4"
               placeholder="Contoh: Minimal lulus program las, mampu membaca gambar teknik, sehat jasmani/rohani..."
+              required
             >{{ old('kualifikasi') }}</x-ui.textarea>
             <x-ui.field-error :messages="$errors->get('kualifikasi')" />
           </x-ui.field>

@@ -393,6 +393,15 @@
                 class="aspect-[16/9] w-full object-cover"
                 loading="lazy"
               >
+            @elseif ($job->mitra?->logo_url)
+              <div class="grid aspect-[16/9] w-full place-items-center bg-muted/40 p-6">
+                <img
+                  src="{{ $job->mitra->logo_url }}"
+                  alt="Logo {{ $job->mitra->nama_perusahaan }}"
+                  class="max-h-24 w-auto object-contain"
+                  loading="lazy"
+                >
+              </div>
             @else
               <div class="grid aspect-[16/9] w-full place-items-center bg-accent text-accent-foreground">
                 <x-lucide-building-2 class="size-8" />
