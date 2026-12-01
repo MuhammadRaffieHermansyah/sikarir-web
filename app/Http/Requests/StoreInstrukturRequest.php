@@ -15,7 +15,8 @@ class StoreInstrukturRequest extends FormRequest
     {
         return [
             'nama' => 'required|string|max:150|regex:/^[\pL\s.,\x27\-]+$/u',
-            'bidang_keahlian' => 'required|string|max:150|regex:/^[\pL\pN\s().,&\x27\/+\-]+$/u',
+            'bidang_keahlian' => 'required|array|min:1|max:3',
+            'bidang_keahlian.*' => 'required|integer|distinct|exists:bidang_keahlian,id',
         ];
     }
 
@@ -25,9 +26,10 @@ class StoreInstrukturRequest extends FormRequest
             'nama.required' => 'Nama instruktur wajib diisi.',
             'nama.max' => 'Nama instruktur maksimal 150 karakter.',
             'nama.regex' => 'Nama instruktur hanya boleh berisi huruf, spasi, dan tanda . , - \'.',
-            'bidang_keahlian.required' => 'Bidang keahlian wajib diisi.',
-            'bidang_keahlian.max' => 'Bidang keahlian maksimal 150 karakter.',
-            'bidang_keahlian.regex' => 'Bidang keahlian hanya boleh berisi huruf, angka, spasi, dan tanda baca umum.',
+            'bidang_keahlian.required' => 'Minimal satu bidang keahlian wajib dipilih.',
+            'bidang_keahlian.max' => 'Bidang keahlian maksimal 3.',
+            'bidang_keahlian.*.distinct' => 'Bidang keahlian tidak boleh sama.',
+            'bidang_keahlian.*.exists' => 'Bidang keahlian tidak terdaftar di master data.',
         ];
     }
 }
