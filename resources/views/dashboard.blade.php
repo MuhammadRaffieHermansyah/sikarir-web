@@ -32,44 +32,69 @@
     <x-stat-cards :stats="$stats" />
   @endif
 
-  <x-ui.page-header
-    title="Navigasi Modul Utama"
-    description="Pilih modul di bawah untuk mengelola data operasional BLK."
-  />
+  @if (auth()->user()->role === 'admin_blk')
+    @php
+      $totalTindakan = collect($perluTindakan)->sum('total');
+    @endphp
 
-  @if (auth()->user()->role !== 'mitra' || auth()->user()->mitra?->is_verified)
-  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-    @foreach ([
-      ['Mitra', 'building-2', 'Kelola Mitra Perusahaan', 'Daftar, tambah, dan kelola data perusahaan mitra kerja sama industri.', 'mitras.index', ['admin_blk']],
-      ['Peserta', 'users', 'Kelola Data Peserta', 'Data pribadi, NIK, kontak, dan riwayat keikutsertaan peserta pelatihan.', 'pesertas.index', ['admin_blk']],
-      ['Admin BLK', 'shield-check', 'Admin & Instruktur BLK', 'Kelola akun pengguna, hak akses, dan penugasan staf administrator BLK.', 'admin-blk.index', ['admin_blk']],
-      ['Lowongan', 'briefcase', 'Lowongan Pekerjaan', 'Publikasi dan kelola informasi lowongan kerja aktif dari perusahaan mitra.', 'lowongan.index', ['admin_blk', 'mitra']],
-      ['Program Pelatihan', 'book-open', 'Daftar Program Pelatihan', 'Program kejuruan, kurikulum, dan katalog pelatihan vokasi BLK.', 'pelatihan.index', ['admin_blk', 'mitra', 'peserta']],
-      ['Jadwal & Kelas', 'calendar', 'Jadwal & Kuota Batch', 'Atur tanggal mulai, tanggal selesai, kuota, tempat, dan status gelombang.', 'jadwal-pelatihan.index', ['admin_blk']],
-      ['Kelas', 'graduation-cap', 'Pendaftaran Peserta Kelas', 'Kelola penempatan, verifikasi pendaftaran, dan daftar anggota kelas.', 'kelas-pelatihan.index', ['admin_blk']],
-      ['Absensi', 'clipboard-check', 'Rekap Presensi Peserta', 'Rekap hadir, izin, sakit, dan alpa peserta per program dan angkatan.', 'absen.rekap', ['admin_blk']],
-      ['Sertifikat', 'award', 'Penerbitan Sertifikat', 'Penomoran, tanggal terbit, dan unggah berkas sertifikat digital kelulusan.', 'sertifikat.index', ['admin_blk', 'peserta']],
-    ] as [$label, $icon, $title, $description, $route, $roles])
-      @continue(! in_array(auth()->user()->role, $roles, true))
-      <a href="{{ route($route) }}" class="group block outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 rounded-xl">
-        <x-ui.card class="flex h-full flex-col justify-between transition-all hover:border-primary/40 hover:shadow-md">
-          <div>
-            <div class="mb-3 flex items-center justify-between">
-              <x-ui.badge variant="secondary" size="sm" class="uppercase tracking-wide">{{ $label }}</x-ui.badge>
-              <span class="grid size-9 place-items-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                <x-dynamic-component :component="'lucide-'.$icon" class="size-4" />
-              </span>
+    <x-ui.page-header
+      as="h2"
+      title="Perlu Tindakan"
+      description="Hal yang menunggu admin agar alur pelatihan dan kemitraan tidak tertahan."
+    />
+
+    @if ($totalTindakan === 0)
+      <x-ui.card class="flex items-center gap-3 border-dashed">
+        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+          <x-lucide-circle-check class="size-4" />
+        </span>
+        <div>
+          <div class="text-sm font-bold text-foreground">Semua beres</div>
+          <p class="text-xs text-muted-foreground">Tidak ada yang menunggu tindakan admin saat ini.</p>
+        </div>
+      </x-ui.card>
+    @else
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        @foreach ($perluTindakan as $grup)
+          @continue($grup['total'] === 0)
+          <x-ui.card class="flex flex-col gap-3" data-tindakan="{{ $grup['kunci'] }}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+                  <x-dynamic-component :component="'lucide-'.$grup['ikon']" class="size-4" />
+                </span>
+                <div>
+                  <div class="text-sm font-bold text-foreground">{{ $grup['judul'] }}</div>
+                  <p class="mt-0.5 text-xs leading-relaxed text-muted-foreground">{{ $grup['deskripsi'] }}</p>
+                </div>
+              </div>
+              <x-ui.badge tone="warning">{{ $grup['total'] }}</x-ui.badge>
             </div>
-            <div class="text-sm font-bold text-foreground transition-colors group-hover:text-primary">{{ $title }}</div>
-            <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground">{{ $description }}</p>
-          </div>
-          <div class="mt-4 flex items-center justify-between border-t border-border pt-3 text-[11px] font-semibold text-muted-foreground group-hover:text-primary">
-            <span>Akses Modul</span>
-            <x-lucide-arrow-right class="size-3.5 transition-transform group-hover:translate-x-1" />
-          </div>
-        </x-ui.card>
-      </a>
-    @endforeach
-  </div>
+
+            <ul class="divide-y divide-border rounded-lg border border-border">
+              @foreach ($grup['baris'] as $baris)
+                <li class="flex items-center justify-between gap-3 px-3 py-2.5">
+                  <div class="min-w-0">
+                    <div class="truncate text-sm font-medium text-foreground">{{ $baris['label'] }}</div>
+                    <div class="truncate text-xs text-muted-foreground">{{ $baris['keterangan'] }}</div>
+                  </div>
+                  <x-ui.button :href="$baris['url']" variant="outline" size="sm">{{ $baris['aksi'] }}</x-ui.button>
+                </li>
+              @endforeach
+            </ul>
+
+            @if ($grup['total'] > count($grup['baris']))
+              <div class="text-xs text-muted-foreground">
+                @if ($grup['semua_url'])
+                  <a href="{{ $grup['semua_url'] }}" class="font-semibold text-primary hover:underline">Lihat semua {{ $grup['total'] }}</a>
+                @else
+                  Dan {{ $grup['total'] - count($grup['baris']) }} lainnya.
+                @endif
+              </div>
+            @endif
+          </x-ui.card>
+        @endforeach
+      </div>
+    @endif
   @endif
 @endsection
