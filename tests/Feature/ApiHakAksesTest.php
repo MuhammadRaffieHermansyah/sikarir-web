@@ -107,7 +107,6 @@ test('peserta tidak bisa meluluskan diri atau menerbitkan sertifikat sendiri', f
     $this->postJson('/api/sertifikat', [
         'id_peserta' => $this->peserta->id_peserta,
         'id_jadwal' => $this->jadwal->id_jadwal,
-        'id_admin' => 1,
         'no_sertifikat' => 'PALSU-1',
         'tanggal_terbit' => now()->toDateString(),
     ])->assertForbidden();

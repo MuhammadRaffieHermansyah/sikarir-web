@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AdminBlk;
 use App\Models\DaftarPelatihan;
 use App\Models\JadwalPelatihan;
 use App\Models\Peserta;
@@ -41,9 +40,8 @@ class SertifikatController extends Controller
     {
         $pesertas = Peserta::with('user')->orderBy('nomor_peserta')->get();
         $jadwals = JadwalPelatihan::with('pelatihan')->orderBy('id_jadwal', 'desc')->get();
-        $admins = AdminBlk::with('user')->get();
 
-        return view('sertifikat.create', compact('pesertas', 'jadwals', 'admins'));
+        return view('sertifikat.create', compact('pesertas', 'jadwals'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -51,14 +49,12 @@ class SertifikatController extends Controller
         $validated = $request->validate([
             'id_peserta' => 'required|exists:pesertas,id_peserta',
             'id_jadwal' => 'required|exists:jadwal_pelatihan,id_jadwal',
-            'id_admin' => 'required|exists:admin_blks,id_admin',
             'no_sertifikat' => 'required|string|max:100|unique:sertifikats,no_sertifikat|regex:/^[a-zA-Z0-9\s\/.\-]+$/',
             'tanggal_terbit' => 'required|date',
             'file_sertifikat' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ], [
             'id_peserta.required' => 'Siswa penerima sertifikat wajib dipilih.',
             'id_jadwal.required' => 'Batch kelas yang diselesaikan wajib dipilih.',
-            'id_admin.required' => 'Admin BLK penandatangan wajib dipilih.',
             'no_sertifikat.required' => 'Nomor seri sertifikat wajib diisi.',
             'no_sertifikat.unique' => 'Nomor seri sertifikat sudah digunakan.',
             'tanggal_terbit.required' => 'Tanggal penerbitan sertifikat wajib diisi.',
@@ -81,7 +77,7 @@ class SertifikatController extends Controller
 
     public function show(Request $request, int $id): View
     {
-        $query = Sertifikat::with(['peserta.user', 'jadwal.pelatihan', 'admin.user']);
+        $query = Sertifikat::with(['peserta.user', 'jadwal.pelatihan']);
         $this->scopeToOwnPeserta($query, $request);
         $sertifikat = $query->findOrFail($id);
 
@@ -93,9 +89,8 @@ class SertifikatController extends Controller
         $sertifikat = Sertifikat::findOrFail($id);
         $pesertas = Peserta::with('user')->get();
         $jadwals = JadwalPelatihan::with('pelatihan')->get();
-        $admins = AdminBlk::with('user')->get();
 
-        return view('sertifikat.edit', compact('sertifikat', 'pesertas', 'jadwals', 'admins'));
+        return view('sertifikat.edit', compact('sertifikat', 'pesertas', 'jadwals'));
     }
 
     public function update(Request $request, int $id): RedirectResponse
@@ -105,7 +100,6 @@ class SertifikatController extends Controller
         $validated = $request->validate([
             'id_peserta' => 'required|exists:pesertas,id_peserta',
             'id_jadwal' => 'required|exists:jadwal_pelatihan,id_jadwal',
-            'id_admin' => 'required|exists:admin_blks,id_admin',
             'no_sertifikat' => 'required|string|max:100|unique:sertifikats,no_sertifikat,'.$sertifikat->id_sertifikat.',id_sertifikat|regex:/^[a-zA-Z0-9\s\/.\-]+$/',
             'tanggal_terbit' => 'required|date',
             'file_sertifikat' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',

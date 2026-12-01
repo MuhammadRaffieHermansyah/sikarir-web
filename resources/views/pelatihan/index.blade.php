@@ -98,7 +98,6 @@
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Program Kejuruan</x-ui.table-head>
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Alokasi Kuota</x-ui.table-head>
             <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Durasi Belajar</x-ui.table-head>
-            <x-ui.table-head class="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Instruktur</x-ui.table-head>
             <x-ui.table-head class="px-4 text-end text-xs font-semibold uppercase tracking-wide text-muted-foreground">Aksi</x-ui.table-head>
           </x-ui.table-row>
         </x-ui.table-header>
@@ -157,21 +156,6 @@
               </x-ui.table-cell>
 
               <x-ui.table-cell class="px-4 py-3">
-                @php($penanggungJawab = $pelatihan->jadwalTerbaru?->instruktur?->nama ?? 'Belum ada jadwal')
-
-                <div class="flex items-center gap-2">
-                  <x-ui.avatar class="size-6">
-                    <x-ui.avatar-fallback class="bg-muted text-[10px] font-bold text-muted-foreground">
-                      {{ strtoupper(substr($penanggungJawab, 0, 1)) }}
-                    </x-ui.avatar-fallback>
-                  </x-ui.avatar>
-                  <span class="max-w-[150px] truncate text-xs font-medium text-foreground">
-                    {{ $penanggungJawab }}
-                  </span>
-                </div>
-              </x-ui.table-cell>
-
-              <x-ui.table-cell class="px-4 py-3">
                 <div class="flex items-center justify-end gap-1">
                   <x-ui.button
                     href="{{ route('pelatihan.show', $pelatihan->id_pelatihan) }}"
@@ -220,7 +204,7 @@
             </x-ui.table-row>
           @empty
             <x-ui.table-row class="hover:bg-transparent">
-              <x-ui.table-cell colspan="6" class="p-0">
+              <x-ui.table-cell colspan="5" class="p-0">
                 <x-ui.empty class="border-0">
                   <x-ui.empty-header>
                     <x-ui.empty-media variant="icon">

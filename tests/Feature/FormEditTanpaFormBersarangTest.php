@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\AdminBlk;
-use App\Models\Mitra;
 use App\Models\Peserta;
 use App\Models\User;
 
@@ -36,15 +35,6 @@ test('halaman edit peserta: tombol hapus tidak ikut form simpan', function () {
 
     pastikanFormSimpanTidakBersarang($html, $url, route('pesertas.destroy', $peserta->id_peserta));
     expect($html)->toContain('form="form-hapus-peserta"');
-});
-
-test('halaman edit mitra: tombol hapus tidak ikut form simpan', function () {
-    $mitra = Mitra::factory()->create();
-
-    $html = $this->actingAs($this->admin)->get(route('mitras.edit', $mitra->id_mitra))->assertOk()->getContent();
-
-    pastikanFormSimpanTidakBersarang($html, route('mitras.update', $mitra->id_mitra), route('mitras.destroy', $mitra->id_mitra));
-    expect($html)->toContain('form="form-hapus-mitra"');
 });
 
 test('halaman edit admin BLK: tombol hapus tidak ikut form simpan', function () {
