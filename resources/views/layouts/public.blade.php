@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#145642">
     @include('layouts.partials.favicon')
+    @include('layouts.partials.theme-script')
     <title>@yield('title', 'siKarir - UPT BLK Jember')</title>
 
     @fonts
