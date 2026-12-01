@@ -60,7 +60,7 @@
           search-placeholder="Cari nama, NIS, jurusan..."
           status-name="jurusan"
           status-placeholder="Semua Jurusan"
-          :status-options="collect($jurusanList)->pluck('jurusan', 'jurusan')->toArray()"
+          :status-options="$jurusanList->combine($jurusanList)->all()"
         />
       </div>
     </x-ui.card-header>
