@@ -141,6 +141,6 @@ class JadwalPelatihanController extends Controller
 
     protected function relations(): array
     {
-        return ['pelatihan', 'instruktur'];
+        return ['pelatihan', 'instruktur', 'ruanganWorkshop'];
     }
 }
