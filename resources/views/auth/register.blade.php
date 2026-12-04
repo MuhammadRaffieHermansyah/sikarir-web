@@ -20,6 +20,28 @@
             @endforeach
         </ol>
 
+        <div class="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4" data-testid="unduh-aplikasi">
+            <div class="flex items-start gap-3">
+                <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+                    <x-lucide-smartphone class="size-5" />
+                </span>
+                <div class="min-w-0">
+                    <p class="text-sm font-bold text-foreground">Unduh aplikasi siKarir</p>
+                    <p class="text-xs text-muted-foreground">Untuk HP Android. Bila muncul peringatan, izinkan pemasangan dari sumber ini.</p>
+                </div>
+            </div>
+            @if ($apkUrl)
+                <x-ui.button href="{{ $apkUrl }}" class="mt-3 w-full" target="_blank" rel="noopener">
+                    <x-lucide-download />
+                    Unduh Aplikasi (Android)
+                </x-ui.button>
+            @else
+                <p class="mt-3 rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">
+                    Link unduh belum tersedia. Hubungi admin UPT BLK Jember untuk mendapatkan aplikasi.
+                </p>
+            @endif
+        </div>
+
         <x-ui.alert class="mt-4">
             <x-lucide-info />
             <x-ui.alert-description>Instruktur memakai akun yang dibuatkan admin BLK dan juga masuk lewat aplikasi.</x-ui.alert-description>

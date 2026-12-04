@@ -32,3 +32,4 @@ AGENTS.md
 CLAUDE.md
 /.agents
 /.claude
+/public/download/*.apk
