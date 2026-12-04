@@ -21,11 +21,28 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        $apkPath = config('blk.aplikasi.apk_path');
-        $apkUrl = config('blk.aplikasi.apk_url')
-            ?: (is_file(public_path($apkPath)) ? asset($apkPath) : null);
+        return view('auth.register', ['apkUrl' => $this->apkUrl()]);
+    }
 
-        return view('auth.register', ['apkUrl' => $apkUrl]);
+    /**
+     * Link dari SIKARIR_APK_URL, atau APK terbaru di public/download/ (nama file bebas).
+     */
+    private function apkUrl(): ?string
+    {
+        if ($url = config('blk.aplikasi.apk_url')) {
+            return $url;
+        }
+
+        $dir = trim(config('blk.aplikasi.apk_dir'), '/');
+        $files = glob(public_path($dir.'/*.apk')) ?: [];
+
+        if ($files === []) {
+            return null;
+        }
+
+        usort($files, fn (string $a, string $b): int => filemtime($b) <=> filemtime($a));
+
+        return asset($dir.'/'.rawurlencode(basename($files[0])));
     }
 
     public function createMitra(): View

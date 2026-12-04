@@ -31,7 +31,7 @@
                 </div>
             </div>
             @if ($apkUrl)
-                <x-ui.button href="{{ $apkUrl }}" class="mt-3 w-full" target="_blank" rel="noopener">
+                <x-ui.button href="{{ $apkUrl }}" download="siKarir.apk" class="mt-3 w-full">
                     <x-lucide-download />
                     Unduh Aplikasi (Android)
                 </x-ui.button>

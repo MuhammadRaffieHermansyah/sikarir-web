@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\File;
+
 test('halaman daftar mengarahkan peserta ke aplikasi mobile dan mitra ke form mitra', function () {
     $this->get('/register')
         ->assertOk()
@@ -32,11 +34,33 @@ test('halaman daftar menampilkan tombol unduh aplikasi bila link diatur', functi
 test('halaman daftar menyembunyikan tombol unduh bila link dan file apk tidak ada', function () {
     config([
         'blk.aplikasi.apk_url' => null,
-        'blk.aplikasi.apk_path' => 'download/tidak-ada.apk',
+        'blk.aplikasi.apk_dir' => 'download-uji-kosong',
     ]);
 
     $this->get('/register')
         ->assertOk()
         ->assertDontSee('Unduh Aplikasi (Android)')
         ->assertSee('Link unduh belum tersedia');
+});
+
+test('halaman daftar memakai apk terbaru di folder download walau namanya bebas', function () {
+    $dir = public_path('download-uji');
+    File::ensureDirectoryExists($dir);
+    File::put($dir.'/lama.apk', 'lama');
+    touch($dir.'/lama.apk', now()->subDay()->timestamp);
+    File::put($dir.'/app-release.apk', 'baru');
+
+    config([
+        'blk.aplikasi.apk_url' => null,
+        'blk.aplikasi.apk_dir' => 'download-uji',
+    ]);
+
+    try {
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee(asset('download-uji/app-release.apk'), false)
+            ->assertSee('download="siKarir.apk"', false);
+    } finally {
+        File::deleteDirectory($dir);
+    }
 });
