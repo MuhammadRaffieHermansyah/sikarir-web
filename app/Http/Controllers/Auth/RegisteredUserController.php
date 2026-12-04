@@ -21,7 +21,11 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        return view('auth.register');
+        $apkPath = config('blk.aplikasi.apk_path');
+        $apkUrl = config('blk.aplikasi.apk_url')
+            ?: (is_file(public_path($apkPath)) ? asset($apkPath) : null);
+
+        return view('auth.register', ['apkUrl' => $apkUrl]);
     }
 
     public function createMitra(): View

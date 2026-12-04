@@ -17,4 +17,15 @@ return [
         'longitude' => (float) env('BLK_LONGITUDE', 113.7007),
         'radius_meter' => (int) env('BLK_RADIUS_METER', 100),
     ],
+
+    /*
+    | Link unduh aplikasi mobile siKarir di halaman /register.
+    | Isi SIKARIR_APK_URL (mis. link Google Drive atau Play Store), atau taruh
+    | file APK di public/download/sikarir.apk. Bila keduanya kosong, tombol
+    | unduh disembunyikan.
+    */
+    'aplikasi' => [
+        'apk_url' => env('SIKARIR_APK_URL'),
+        'apk_path' => 'download/sikarir.apk',
+    ],
 ];

@@ -19,3 +19,24 @@ test('akun peserta tidak bisa dibuat lewat web', function () {
     $this->assertGuest();
     $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
 });
+
+test('halaman daftar menampilkan tombol unduh aplikasi bila link diatur', function () {
+    config(['blk.aplikasi.apk_url' => 'https://contoh.test/sikarir.apk']);
+
+    $this->get('/register')
+        ->assertOk()
+        ->assertSee('Unduh Aplikasi (Android)')
+        ->assertSee('https://contoh.test/sikarir.apk', false);
+});
+
+test('halaman daftar menyembunyikan tombol unduh bila link dan file apk tidak ada', function () {
+    config([
+        'blk.aplikasi.apk_url' => null,
+        'blk.aplikasi.apk_path' => 'download/tidak-ada.apk',
+    ]);
+
+    $this->get('/register')
+        ->assertOk()
+        ->assertDontSee('Unduh Aplikasi (Android)')
+        ->assertSee('Link unduh belum tersedia');
+});
