@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -60,7 +61,7 @@ class InstrukturController extends Controller
         );
         $this->pastikanBidangTidakGanda($validated['bidang_keahlian']);
 
-        $sandiSementara = Str::password(10, symbols: false);
+        $sandiSementara = Hash::make('password');
 
         $instruktur = DB::transaction(function () use ($validated, $sandiSementara): Instruktur {
             $user = $this->buatAkun($validated['email'], $sandiSementara);
@@ -197,7 +198,7 @@ class InstrukturController extends Controller
     {
         return [
             'nama.required' => 'Nama instruktur wajib diisi.',
-            'nama.max' => 'Nama instruktur maksimal 150 karakter.',
+            'nama.max' => 'Nama instruktur maksimal 100 karakter.',
             'nama.regex' => 'Nama instruktur hanya boleh berisi huruf, spasi, dan tanda . , - \'.',
             'nama.unique' => 'Nama instruktur sudah terdaftar.',
             'email.required' => 'Email login instruktur wajib diisi.',
